@@ -1,25 +1,21 @@
 (function () {
   "use strict";
-
+  const DB_SCRIPT = "https://nepafreq.org/db/db.js";
   let frequencies = [];
+  let loaded = false;
   let currentCountyFilter = "all";
-
   const tbody = document.querySelector("#freqTable tbody");
   const searchInput = document.getElementById("searchInput");
-
-  const DB_BASE = "https://nepafreq-org.github.io/NepaFREQdb";
-
   function showError() {
     if (tbody) {
       tbody.innerHTML = `
         <tr>
           <td colspan="4" style="text-align:center;padding:2.5rem;color:#c00;">
-            Error loading database,. This is a common issue if your using Public WiFi.
+            Error loading database. Please check your connection and refresh the page.
           </td>
         </tr>`;
     }
   }
-
   function renderTable(data) {
     if (!tbody) return;
 
@@ -32,7 +28,6 @@
         </tr>`;
       return;
     }
-
     tbody.innerHTML = data
       .map(
         (item) => `
@@ -45,46 +40,38 @@
       )
       .join("");
   }
-
   function useDatabase() {
+    if (loaded) return true;
     if (window.DB && Array.isArray(window.DB.frequencies)) {
+      if (window.DB.frequencies.length === 0) {
+        console.error("[site] database is empty");
+        showError();
+        return false;
+      }
       frequencies = window.DB.frequencies;
+      loaded = true;
       console.log("[site] using database -", frequencies.length, "frequencies");
-      renderTable(frequencies);
+      filterFrequencies();
       return true;
     }
     return false;
   }
 
   function loadDatabase() {
-    // Already available?
     if (useDatabase()) return;
-
-    // Load main.js from GitHub Pages
     const s = document.createElement("script");
-    s.src = `${DB_BASE}/main.js`;
-    s.async = true;
-
-    s.onload = () => console.log("[site] main.js loaded");
+    s.src = DB_SCRIPT;
     s.onerror = () => {
-      console.error("[site] failed to load main.js");
+      console.error("[site] failed to load", DB_SCRIPT);
       showError();
     };
-
     document.head.appendChild(s);
-
-    // Fallback polling in case the event is missed
-    let attempts = 0;
-    const poll = setInterval(() => {
-      attempts++;
-      if (useDatabase() || attempts > 40) {
-        clearInterval(poll);
-        if (attempts > 40 && !window.DB) {
-          console.error("[site] timed out waiting for database");
-          showError();
-        }
+    setTimeout(() => {
+      if (!loaded && !(window.DB && window.DB.frequencies && window.DB.frequencies.length === 0)) {
+        console.error("[site] timed out waiting for database");
+        showError();
       }
-    }, 250);
+    }, 10000);
   }
 
   function filterFrequencies() {
@@ -133,16 +120,9 @@
       });
     });
   }
-
-  // Start
+  window.addEventListener("db-ready", useDatabase);
   document.addEventListener("DOMContentLoaded", () => {
     setupEvents();
     loadDatabase();
-  });
-
-  // Also listen for the official event
-  window.addEventListener("db-ready", () => {
-    console.log("[site] db-ready event received");
-    useDatabase();
   });
 })();
