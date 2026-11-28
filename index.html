@@ -1,76 +1,474 @@
-
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta content="A Frequency Database for Northeast PA." name="description"/>
-    <meta content="https://nepafreq.org/src/ham.png" property="og:image"/>
-    <meta content="NEPARadio.org" name="author"/>
-    <meta content="https://nepafreq.org/src/ham.png" property="og:image"/>
-    <link href="https://nepafreq.org/src/favicon.ico" rel="shortcut icon" sizes="256x256" type="image/png"/>
-    <link href="https://nepafreq.org/src/favicon.ico" rel="icon" sizes="256x256" type="image/png"/>
-    <title>NEPAFreq.org</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-    <link as="image" href="https://nepafreq.org/src/ham.png" rel="preload"/>
-    <link rel="stylesheet" href="/style.css">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A Frequency Database for Northeast PA."/>
+  <meta property="og:image" content="https://nepafreq.org/src/ham.png"/>
+  <meta name="author" content="NEPARadio.org"/>
+  <link rel="shortcut icon" href="https://nepafreq.org/src/favicon.ico" sizes="256x256" type="image/png"/>
+  <title>NEPAFreq.org</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --bg-raised: #161b22;
+      --bg-high: #1c2330;
+      --border: #21262d;
+      --border-light: #30363d;
+      --text: #e6edf3;
+      --muted: #7d8590;
+      --muted-light: #9ba3ad;
+      --accent: #3730a3;
+      --accent-hover: #312e81;
+      --mono: 'DM Mono', 'Courier New', monospace;
+      --sans: 'DM Sans', system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav {
+      height: 64px;
+      padding: 0 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      font-family: var(--sans);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+
+    .links {
+      display: flex;
+      gap: 2px;
+      align-items: center;
+    }
+
+    .links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 6px 14px;
+      transition: color 0.15s;
+    }
+
+    .links a:hover {
+      color: var(--muted-light);
+    }
+
+    .links a.active {
+      color: var(--text);
+      font-weight: 600;
+    }
+    .hero {
+      padding: 5rem 5% 4rem;
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    .hero h1 {
+      font-family: var(--sans);
+      font-size: clamp(2.4rem, 5.5vw, 4rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      margin-bottom: 1rem;
+    }
+
+    .hero p {
+      color: var(--muted-light);
+      font-size: 1rem;
+      max-width: 520px;
+      line-height: 1.7;
+    }
+
+    .hero p a {
+      color: var(--muted-light);
+      text-underline-offset: 3px;
+    }
+    main {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 5% 6rem;
+    }
+    .controls {
+      margin-bottom: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+      max-width: 380px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 0.7rem 1rem 0.7rem 2.4rem;
+      background: var(--bg-raised);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      transition: border-color 0.15s;
+    }
+
+    .search-wrap input::placeholder {
+      color: var(--muted);
+    }
+
+    .search-wrap input:focus {
+      outline: none;
+      border-color: #4b5563;
+    }
+
+    .county-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      padding: 0.5rem 1rem;
+      background: transparent;
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 0.83rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--border-light);
+      color: var(--text);
+      background: var(--bg-high);
+    }
+
+    .filter-btn.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: var(--bg);
+      font-weight: 600;
+    }
+
+    .filter-btn.active:hover {
+      background: var(--muted-light);
+      border-color: var(--muted-light);
+    }
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: var(--bg-raised);
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      padding: 0.85rem 1.4rem;
+      text-align: left;
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    td {
+      padding: 1rem 1.4rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.92rem;
+      vertical-align: middle;
+    }
+
+    tbody tr {
+      transition: background 0.1s;
+    }
+
+    tbody tr:hover {
+      background: var(--bg-raised);
+    }
+
+    .freq-cell {
+      font-family: var(--mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .freq-unit {
+      font-size: 0.65rem;
+      color: var(--muted);
+      font-weight: 400;
+      margin-left: 2px;
+      vertical-align: super;
+    }
+
+    .county-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border: 1px solid var(--border-light);
+      border-radius: 4px;
+      font-size: 0.78rem;
+      color: var(--muted-light);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .service-cell {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .desc-cell {
+      color: var(--muted-light);
+      font-size: 0.88rem;
+      max-width: 340px;
+    }
+    .empty-row td {
+      text-align: center;
+      padding: 3.5rem;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.85rem;
+    }
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.6rem 0 1.2rem;
+    }
+
+    .stats-count {
+      font-family: var(--sans);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .stats-count strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 3rem 5%;
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .footer-brand {
+      font-family: var(--sans);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--muted-light);
+      margin-bottom: 0.4rem;
+    }
+
+    .footer-disc {
+      color: var(--muted);
+      font-size: 0.82rem;
+      max-width: 520px;
+      line-height: 1.65;
+    }
+
+    .footer-right {
+      text-align: right;
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .footer-right a {
+      color: var(--muted);
+      text-underline-offset: 3px;
+    }
+    @media (max-width: 860px) {
+      .links a { padding: 5px 10px; font-size: 0.82rem; }
+      .hero { padding: 3.5rem 5% 3rem; }
+      .controls { flex-direction: column; align-items: flex-start; }
+      .search-wrap { max-width: 100%; }
+      th:nth-child(4), td:nth-child(4) { display: none; }
+      .freq-cell { font-size: 1rem; }
+    }
+
+    @media (max-width: 540px) {
+      .links { display: none; }
+      th:nth-child(3), td:nth-child(3) { display: none; }
+    }
+    @keyframes rowIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    tbody tr {
+      animation: rowIn 0.18s ease both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      tbody tr { animation: none; }
+    }
+  </style>
 </head>
 <body>
+
 <header class="topbar">
-    <nav class="nav">
-        <a href="/" class="logo">NEPA<span class="accent">Freq.org</span></a>
-        <div class="links">
-            <a href="https://nepafreq.org" class="active">Home</a>
-            <a href="/about">About</a>
-            <a href="https://webcad.pikepa.org/pages/public/liveincidents.aspx" target="_blank">WebCAD</a>
-            <a href="https://webcad.pikepa.org/pages/public/feedreader.asp">Pike Press Feed WebCAD</a>
-            <a href="/contact">Contact</a>
-            <a href="/wdocs">Weather Docs</a>
-        </div>
-    </nav>
+  <nav class="nav">
+    <a href="/" class="logo"><span style="font-style:italic;font-weight:500;letter-spacing:-0.02em">NEPAFreq.org</span></a>
+    <div class="links">
+      <a href="https://nepafreq.org" class="active">Home</a>
+      <a href="/about">About</a>
+      <a href="https://webcad.pikepa.org/pages/public/liveincidents.aspx" target="_blank">WebCAD</a>
+      <a href="https://webcad.pikepa.org/pages/public/feedreader.asp">Pike Press</a>
+      <a href="/contact">Contact</a>
+      <a href="/wdocs">Weather Docs</a>
+    </div>
+  </nav>
 </header>
+
 <section class="hero">
-    <h1>NEPA Frequencies</h1>
-    <p>NEPA Frequencies lists local radio frequencies for Northeast Pennsylvania.<br>Sponsored by www.ssb.surf 🏄‍♂️</p>
+  <h1>NEPA<br>Frequencies</h1>
+  <p>NEPA Frequencies lists local radio frequencies for Northeast Pennsylvania. Sponsored by <a href="https://www.ssb.surf" target="_blank">ssb.surf</a> 🏄‍♂️</p>
 </section>
+
 <main>
-    <h2 class="section-title">Our Database</h2>
-    
-    <div class="controls">
-        <div class="search-box">
-            <input type="text" id="searchInput" placeholder="Search by Term..">
-        </div>
-        <div class="county-filters">
-            <button class="filter-btn active" data-county="all">All</button>
-            <button class="filter-btn" data-county="Pike">Pike</button>
-            <button class="filter-btn" data-county="Monroe">Monroe</button>
-            <button class="filter-btn" data-county="Lackawanna">Lackawanna</button>
-            <button class="filter-btn" data-county="Wayne">Wayne</button>
-            <button class="filter-btn" data-county="NOAA">NOAA Weather Radio</button>
-        </div>
+
     </div>
-    <div class="table-container">
-        <table id="freqTable">
-            <thead>
-                <tr>
-                    <th>Frequency</th>
-                    <th>Service</th>
-                    <th>County</th>
-                    <th>Description</th>
-                </tr>
-            </thead>
-            <tbody></tbody>
-        </table>
+    <div class="county-filters">
+      <button class="filter-btn active" data-county="all">All</button>
+      <button class="filter-btn" data-county="Pike">Pike</button>
+      <button class="filter-btn" data-county="Monroe">Monroe</button>
+      <button class="filter-btn" data-county="Lackawanna">Lackawanna</button>
+      <button class="filter-btn" data-county="Wayne">Wayne</button>
+      <button class="filter-btn" data-county="NOAA">NOAA</button>
     </div>
+  </div>
+
+  <div class="stats-bar">
+    <span class="stats-count"><strong id="countDisplay">0</strong> frequencies</span>
+  </div>
+
+  <div class="table-wrap">
+    <table id="freqTable">
+      <thead>
+        <tr>
+          <th>Frequency</th>
+          <th>Service</th>
+          <th>County</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
 </main>
 <footer>
-    <p><strong>Disclaimer:</strong> This database is compiled from publicly available sources for informational and educational purposes only. We do not guarantee accuracy or current validity of any frequencies.</p>
-    <p>This site is not affiliated with any government agency or company. Users must comply with all applicable laws.</p>
-    <p>© NEPA Freq</p>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">NEPAFreq.org</div>
+      <p class="footer-disc">Frequencies compiled from publicly available sources for informational and educational purposes only. Accuracy and current validity are not guaranteed. Not affiliated with any government agency. Users must comply with all applicable laws.</p>
+    </div>
+    <div class="footer-right">
+      <div>© NEPA Freq</div>
+      <div style="margin-top:0.3rem"><a href="https://www.ssb.surf" target="_blank">ssb.surf</a></div>
+    </div>
+  </div>
 </footer>
+
 <script src="/script.js"></script>
- 
+
+<script>
+  (function() {
+    const tbody = document.querySelector('#freqTable tbody');
+    const countEl = document.getElementById('countDisplay');
+
+    function updateCount() {
+      const rows = tbody.querySelectorAll('tr:not(.empty-row)');
+      countEl.textContent = rows.length;
+    }
+
+    if (tbody && countEl) {
+      const obs = new MutationObserver(updateCount);
+      obs.observe(tbody, { childList: true, subtree: false });
+      updateCount();
+    }
+    const tableObs = new MutationObserver(() => {
+      const rows = tbody.querySelectorAll('tr');
+      rows.forEach((row, i) => {
+        row.style.animationDelay = `${Math.min(i * 18, 300)}ms`;
+      });
+    });
+    if (tbody) {
+      tableObs.observe(tbody, { childList: true });
+    }
+  })();
+</script>
+
 </body>
 </html>
-
-<img src="https://hitscounter.dev/api/hit?url=https%3A%2F%2Fnepafreq.org&label=Visitors:&icon=hexagon&color=%23198754&message=&style=flat&tz=UTC">
- 
