@@ -1,28 +1,39 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WeatherDocs</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <meta name="description" content="Live weather for Northeast Pennsylvania"/>
+  <link rel="shortcut icon" href="https://nepafreq.org/src/favicon.ico" sizes="256x256" type="image/png"/>
+  <title>NEPA Weatherdocs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0f0f0f;
-      --text: #ffffff;
-      --muted: #b8b8b8;
-      --surface: #181818;
-      --surface-strong: #222222;
-      --border: #303030;
-      --accent: #ffffff;
+      --bg: #0d1117;
+      --bg-raised: #161b22;
+      --bg-high: #1c2330;
+      --border: #21262d;
+      --border-light: #30363d;
+      --text: #e6edf3;
+      --muted: #7d8590;
+      --muted-light: #9ba3ad;
+      --red: #f85149;
+      --amber: #d29922;
+      --sans: 'DM Sans', system-ui, sans-serif;
     }
 
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
 
     body {
       background: var(--bg);
       color: var(--text);
-      font-family: 'Inter', system-ui, sans-serif;
-      line-height: 1.75;
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
 
     .topbar {
@@ -34,346 +45,587 @@
     }
 
     .nav {
-      min-height: 76px;
+      height: 64px;
       padding: 0 5%;
       display: flex;
       align-items: center;
-      max-width: 1400px;
+      justify-content: space-between;
+      max-width: 1360px;
       margin: 0 auto;
     }
 
-    .logo-text {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 2.1rem;
-      font-weight: 700;
-      letter-spacing: -0.05em;
-      color: var(--text);
-    }
-
-    .logo-text .accent { color: var(--accent); }
-
-    .container {
-      display: flex;
-      max-width: 1400px;
-      margin: 0 auto;
-      min-height: calc(100vh - 76px);
-    }
-
-    .sidebar {
-      width: 280px;
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 2rem 1.2rem;
-      position: sticky;
-      top: 76px;
-      height: calc(100vh - 76px);
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .sidebar h3 {
-      padding: 0 1rem;
-      margin-bottom: 1.2rem;
-      color: var(--accent);
+    .logo {
       font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: -0.01em;
     }
 
-    .nav-menu {
-      list-style: none;
-      flex-grow: 1;
-    }
+    .links { display: flex; gap: 2px; align-items: center; }
 
-    .nav-menu li { margin-bottom: 6px; }
-
-    .nav-menu a {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 13px 1rem;
+    .links a {
       color: var(--muted);
       text-decoration: none;
-      border-radius: 12px;
-      transition: all 0.2s;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 6px 14px;
+      transition: color 0.15s;
     }
+    .links a:hover { color: var(--muted-light); }
+    .links a.active { color: var(--text); font-weight: 600; }
 
-    .nav-menu a:hover,
-    .nav-menu a.active {
-      background: var(--surface-strong);
-      color: var(--text);
+    .hero {
+      padding: 4rem 5% 2.5rem;
+      max-width: 1360px;
+      margin: 0 auto;
     }
-
-    .sidebar-logo {
-      margin-top: auto;
-      padding: 2rem 1rem 1.5rem;
-      text-align: center;
-      border-top: 1px solid var(--border);
-    }
-
-    .sidebar-logo img {
-      width: 140px;
-      height: 140px;
-      object-fit: contain;
-      border-radius: 20px;
-      border: 2px solid var(--border);
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
-    }
-
-    .content {
-      flex: 1;
-      padding: 2.5rem 5%;
-      max-width: 1100px;
-    }
-
-    .section { display: none; }
-    .section.active { display: block; }
 
     .hero h1 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(2.8rem, 7vw, 4.2rem);
-      letter-spacing: -0.04em;
+      font-size: clamp(2.4rem, 5.5vw, 4rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+
+    main {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 5% 5rem;
+    }
+
+    .section {
+      padding: 2rem 0;
+      border-top: 1px solid var(--border);
+    }
+    .section:first-child { border-top: none; padding-top: 0; }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
       margin-bottom: 1rem;
     }
 
-    .hero p {
+    .section h2 {
+      font-size: 1rem;
+      font-weight: 600;
       color: var(--muted);
-      font-size: 1.25rem;
-      max-width: 800px;
+      letter-spacing: 0.01em;
     }
 
-    h2 { font-size: 2.1rem; margin: 2.5rem 0 1.5rem; color: var(--accent); }
-    h3 { margin: 2rem 0 1rem; font-size: 1.55rem; color: var(--accent); }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 2.2rem;
-      margin-bottom: 2.2rem;
-    }
-
-    .faq-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+    .note {
+      color: var(--muted-light);
+      font-size: 0.9rem;
       margin-bottom: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1rem;
+    }
+    .grid.small { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+    .grid.medium { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+
+    .panel {
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    .panel-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted-light);
+      margin-bottom: 0.7rem;
+    }
+
+    .panel img,
+    .panel iframe {
+      display: block;
+      width: 100%;
+      border: none;
+      border-radius: 6px;
+      background: var(--bg-high);
       overflow: hidden;
     }
 
-    .faq-question {
-      padding: 1.6rem 1.8rem;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 600;
-    }
+    .panel img { height: auto; }
+    img.live:not([data-ok]) { display: none; }
 
-    .faq-answer {
-      padding: 0 1.8rem 1.8rem;
+    .imgmsg {
       color: var(--muted);
-      display: none;
-    }
-
-    .faq-item.active .faq-answer { display: block; }
-
-    iframe {
-      width: 100%;
-      max-width: 820px;
-      height: 460px;
-      border-radius: 16px;
-      border: none;
-      margin: 1.8rem 0;
-    }
-
-    .map-container {
+      font-size: 0.85rem;
+      padding: 2rem 0;
       text-align: center;
-      margin: 2.5rem 0;
-      background: var(--surface);
-      padding: 1.5rem;
-      border-radius: 16px;
-      border: 1px solid var(--border);
+    }
+    .imgmsg.hide { display: none; }
+
+    .panel iframe.audio { height: 60px; }
+    .panel iframe.warn { height: 240px; }
+
+    .camera {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 420px;
+      max-height: 85vh;
     }
 
-    .map-container img {
-      max-width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin: 10px 0;
+    .stamp {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 1rem;
     }
+
+    .select {
+      background: var(--bg-raised);
+      color: var(--text);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      padding: 6px 10px;
+    }
+
+    .alert {
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--border-light);
+      border-radius: 10px;
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 0.75rem;
+    }
+    .alert.warning { border-left-color: var(--red); }
+    .alert.watch { border-left-color: var(--amber); }
+    .alert .a-title { font-weight: 600; font-size: 0.95rem; }
+    .alert .a-meta { color: var(--muted-light); font-size: 0.85rem; margin-top: 0.2rem; }
+    .alert .a-head { color: var(--muted); font-size: 0.85rem; margin-top: 0.4rem; }
+
+    .none { color: var(--muted-light); font-size: 0.95rem; }
+
+    .obs-name { font-weight: 600; font-size: 0.95rem; }
+    .obs-desc { color: var(--muted); font-size: 0.85rem; margin-bottom: 0.5rem; }
+    .obs-temp { font-size: 2.4rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 0.7rem; }
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.35rem 1rem;
+      font-size: 0.85rem;
+    }
+    .stats span:nth-child(odd) { color: var(--muted); }
+    .stats span:nth-child(even) { color: var(--text); text-align: right; }
+
+    .fc-name { font-weight: 600; font-size: 0.95rem; }
+    .fc-temp { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; margin: 0.15rem 0; }
+    .fc-short { color: var(--muted-light); font-size: 0.85rem; }
+    .fc-meta { color: var(--muted); font-size: 0.8rem; margin-top: 0.4rem; }
 
     footer {
-      text-align: center;
-      padding: 4rem 5% 3rem;
-      color: var(--muted);
       border-top: 1px solid var(--border);
-      font-size: 0.9rem;
+      padding: 3rem 5%;
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .footer-brand {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--muted-light);
+      margin-bottom: 0.4rem;
+    }
+
+    .footer-disc {
+      color: var(--muted);
+      font-size: 0.82rem;
+      max-width: 520px;
+      line-height: 1.65;
+    }
+
+    .footer-right { text-align: right; font-size: 0.8rem; color: var(--muted); }
+    .footer-right a { color: var(--muted); text-underline-offset: 3px; }
+
+    @media (max-width: 860px) {
+      .links a { padding: 5px 10px; font-size: 0.82rem; }
+      .hero { padding: 3rem 5% 2rem; }
+    }
+    @media (max-width: 540px) {
+      .links { display: none; }
+      .grid { grid-template-columns: 1fr; }
+      .camera { min-height: 260px; }
     }
   </style>
 </head>
 <body>
+<header class="topbar">
+  <nav class="nav">
+    <a href="/" class="logo"><span style="font-style:italic;font-weight:500;letter-spacing:-0.02em">NEPAFreq.org</span></a>
+    <div class="links">
+      <a href="https://nepafreq.org">Home</a>
+      <a href="/about">About</a>
+      <a href="https://webcad.pikepa.org/pages/public/liveincidents.aspx" target="_blank">WebCAD</a>
+      <a href="https://webcad.pikepa.org/pages/public/feedreader.asp">Pike Press</a>
+      <a href="/contact">Contact</a>
+      <a href="/wdocs" class="active">Weather Docs</a>
+    </div>
+  </nav>
+</header>
 
-  <div class="topbar">
-    <nav class="nav">
-      <a href="https://weather.gov" class="logo-text">Weather<span class="accent">Docs</span></a>
-    </nav>
+<section class="hero">
+  <h1>NEPA Weather</h1>
+</section>
+
+<main>
+
+  <div class="section">
+    <div class="section-head"><h2>Active alerts</h2></div>
+    <div id="alerts"><p class="none">Loading...</p></div>
   </div>
 
-  <div class="container">
-    <aside class="sidebar">
-      <h3>Documentation</h3>
-      <ul class="nav-menu">
-        <li><a href="#" data-section="home" class="active"><i class="fas fa-home"></i> Home</a></li>
-        <li><a href="#" data-section="noaa"><i class="fas fa-building"></i> About NOAA</a></li>
-        <li><a href="#" data-section="same"><i class="fas fa-map-marker-alt"></i> SAME Codes</a></li>
-        <li><a href="#" data-section="radios"><i class="fas fa-radio"></i> Weather Radios</a></li>
-        <li><a href="#" data-section="setup"><i class="fas fa-cog"></i> How to Setup</a></li>
-        <li><a href="#" data-section="common"><i class="fas fa-info-circle"></i> Common Information</a></li>
-      </ul>
-      <div class="sidebar-logo">
-        <img src="https://files.catbox.moe/g4edo8.png" alt="Weather Docs Logo">
-      </div>
-    </aside>
-    <main class="content">
-      <div id="home" class="section active">
-        <div class="hero">
-          <h1>Weather Docs</h1>
-          <p>Your complete local guide to NOAA Weather Radio, SAME codes, forecasts, and emergency preparedness for Pike, Monroe, Lackawanna, and Wayne Counties in Pennsylvania.</p>
-        </div>
-        <div class="card">
-          <h2>Welcome</h2>
-          <p>This documentation is designed to help local residents better understand and use NOAA weather services especially NOAA Weather Radio, which remains one of the most reliable alert systems during power outages and severe weather.</p>
-          <p>Whether you're preparing for thunderstorms, winter storms, flooding, or hurricanes, having a properly programmed weather radio can save lives.</p>
-        </div>
-      </div>
-      <div id="noaa" class="section">
-        <h2>About NOAA & National Weather Service</h2>
-        <div class="card">
-          <p><strong>NOAA (National Oceanic and Atmospheric Administration)</strong> is a U.S. federal agency focused on weather, oceans, and the atmosphere. The <strong>National Weather Service (NWS)</strong> is the division responsible for issuing official forecasts and warnings.</p>
-          <p>NOAA Weather Radio (NWR) is an "All Hazards" network that broadcasts 24/7. It delivers life-saving information even when phones and internet are down.</p>
-          <h3>Key Facts</h3>
-          <ul>
-            <li>Hundreds of VHF transmitters across the country</li>
-            <li>Typical range: 20–40 miles (depends on terrain)</li>
-            <li>Broadcasts warnings, watches, forecasts, and emergency messages</li>
-          </ul>
-        </div>
-      </div>
-      <div id="same" class="section">
-        <h2>SAME Codes</h2>
-        <div class="card">
-          <p><strong>Specific Area Message Encoding (SAME)</strong> lets your radio alert you only for your specific counties, reducing false alarms.</p>
-          <h3>Your Local Counties</h3>
-          <ul>
-            <li><strong>Pike County</strong> > 042103</li>
-            <li><strong>Monroe County</strong> > 042089</li>
-            <li><strong>Lackawanna County</strong> > 042069</li>
-            <li><strong>Wayne County</strong> > 042127</li>
-          </ul>
-          <p><strong>For More, visit</strong>/www.weather.gov/nwr/nwrsame</p>
-        </div>
-      </div>
-      <div id="radios" class="section">
-        <h2>NOAA Weather Radios</h2>
-        <div class="card">
-          <p>Weather radios receive direct VHF broadcasts from NWS transmitters. They work without internet or cell service and can wake you during emergencies.</p>
-          
-          <h3>Top Recommended Models</h3>
-          <ul>
-            <li>Midland WR120BM</li>
-            <li>Midland WR400 Deluxe</li>
-            <li>Midland ER310 (crank/solar)</li>
-            <li>FosPower A6, Kaito KA500, Sangean MMR-99</li>
-            <li>Eton FRX3+, C. Crane CC Skywave 2</li>
-          </ul>
-
-          <h3>Helpful Information Videos</h3>
-          <iframe src="https://www.youtube.com/embed/QSNQtUs5Gmo" allowfullscreen></iframe>
-          <iframe src="https://www.youtube.com/embed/hXffVhhlkj8" allowfullscreen></iframe>
-        </div>
-      </div>
-      <div id="setup" class="section">
-        <h2>How to Setup Your Weather Radio</h2>
-        <div class="card">
-          <h3>Setup Steps</h3>
-          <ol>
-            <li>Power on the device</li>
-            <li>Set time</li>
-            <li>Program your SAME codes: 042103, 042089, 042069, 042127</li>
-            <li>Scan and select the strongest frequency (try 162.400, 162.475, 162.550 MHz)</li>
-          </ol>
-
-          <h3>Midland WR120B Setup Tutorial</h3>
-          <iframe src="https://www.youtube.com/embed/dy9Ae8v2EV8" allowfullscreen></iframe>
-        </div>
-      </div>
-      <div id="common" class="section">
-        <h2>Common Information</h2>
-        
-        <div class="map-container">
-          <h3>Latest Weather Image</h3>
-          <br><br>
-          <img id="radar-loop" src="https://radar.weather.gov/ridge/standard/KBGM_loop.gif" alt="KBGM Radar">
-          <img id="radar-loop" src="https://sirocco.accuweather.com/nx_mosaic_640x480c/SIR/inmaSIRNY_.gif" alt="KBGM Radar">
-                    <img id="radar-loop" src="https://www.weather.gov/wwamap/png/bgm.png" alt="KBGM Radar">
-        </div>
-          <div class="feed-card">
-            <h4>Live Camera (Milford)</h4> 
-            <iframe src="https://api.wetmet.net/widgets/stream/frame.php?uid=78032a343c5396bf688cf5bf370bcd63" 
-                    style="width:100%; height:500px; border:none; border-radius:12px;" 
-                    allowfullscreen></iframe>
-                      <div class="feed-card">
-            <h4>Wilkes Barre Weather</h4>
-            <iframe src="https://wxradio.org/PA-WilkesBarre-WXL43" 
-                    style="width:100%; height:50px; border:none; border-radius:12px;" 
-                    allowfullscreen></iframe>
-            <h4>Allentown Weather</h4>
-            <iframe src="https://wxradio.org/PA-Allentown-WXL39" 
-                    style="width:100%; height:50px; border:none; border-radius:12px;" 
-                    allowfullscreen></iframe>
-                                    <h4>Tornado Warning Checker</h4>
-                        <h4>Areas Included: Northeast PA, North Central PA, Southwestern PA, Central PA, and some counties in NY. Check Last Weather Image Above for RED (Tornado Warning) for Counties before taking precautions.</h4>
-            <iframe src="https://nepafreq.org/w-bgm-tnd-gov.html" 
-                    style="width:100%; height:200px; border:none; border-radius:12px;" 
-                    allowfullscreen></iframe>
-        <div class="card">
-          <h3>Frequently Asked Questions</h3>
-          <div class="faq-item" onclick="this.classList.toggle('active')">
-            <div class="faq-question">Do weather radios need internet?<i class="fas fa-chevron-down"></i></div>
-            <div class="faq-answer">No. They receive direct over-the-air broadcasts from NOAA transmitters.</div>
-          </div>
-          <div class="faq-item" onclick="this.classList.toggle('active')">
-            <div class="faq-question">What is the difference between Watch and Warning?<i class="fas fa-chevron-down"></i></div>
-            <div class="faq-answer">Watch = conditions are favorable. Warning = danger is happening or imminent.</div>
-          </div>
-        </div>
-      </div>
-
-    </main>
+  <div class="section">
+    <div class="section-head"><h2>Current conditions</h2></div>
+    <div class="grid medium" id="obs"><p class="none">Loading...</p></div>
   </div>
 
-  <footer>
-    Weather Docs - Local NOAA Weather Radio &amp; Emergency Information Guide<br>
-    Not officially affiliated with NOAA, Educational purposes only.
-  </footer>
+  <div class="section">
+    <div class="section-head">
+      <h2>Forecast</h2>
+      <select class="select" id="fc-loc" aria-label="Forecast location">
+        <option value="41.3226,-74.8024">Milford</option>
+        <option value="41.5762,-75.2585">Honesdale</option>
+        <option value="40.9868,-75.1946">Stroudsburg</option>
+        <option value="41.4090,-75.6624">Scranton</option>
+      </select>
+    </div>
+    <div class="grid small" id="forecast"><p class="none">Loading...</p></div>
+  </div>
 
-  <script>
-    document.querySelectorAll('.nav-menu a').forEach(link => {
-      link.addEventListener('click', function(e) {
-        e.preventDefault();
-        document.querySelectorAll('.nav-menu a').forEach(a => a.classList.remove('active'));
-        this.classList.add('active');
+  <div class="section">
+    <div class="section-head"><h2>Radar and warnings</h2></div>
+    <div class="grid">
+      <div class="panel">
+        <div class="panel-label">Binghamton Radar (KBGM)</div>
+        <img class="live" data-src="https://radar.weather.gov/ridge/standard/KBGM_loop.gif" data-interval="60" alt="KBGM radar loop">
+        <div class="imgmsg">Loading...</div>
+      </div>
+      <div class="panel">
+        <div class="panel-label">Mount Holly Radar (KDIX)</div>
+        <img class="live" data-src="https://radar.weather.gov/ridge/standard/KDIX_loop.gif" data-interval="60" alt="KDIX radar loop">
+        <div class="imgmsg">Loading...</div>
+      </div>
+      <div class="panel">
+        <div class="panel-label">State College Radar (KCCX)</div>
+        <img class="live" data-src="https://radar.weather.gov/ridge/standard/KCCX_loop.gif" data-interval="60" alt="KCCX radar loop">
+        <div class="imgmsg">Loading...</div>
+      </div>
+      <div class="panel">
+        <div class="panel-label">Watches and Warnings</div>
+        <img class="live" data-src="https://www.weather.gov/wwamap/png/bgm.png" data-interval="60" alt="NWS Binghamton warnings map">
+        <div class="imgmsg">Loading...</div>
+      </div>
+    </div>
+    <div class="stamp" id="stamp"></div>
+  </div>
 
-        document.querySelectorAll('.section').forEach(section => section.classList.remove('active'));
-        document.getElementById(this.getAttribute('data-section')).classList.add('active');
+  <div class="section">
+    <div class="section-head"><h2>Satellite and maps</h2></div>
+    <div class="grid">
+      <div class="panel">
+        <div class="panel-label">Northeast Satellite</div>
+        <img class="live" data-src="https://cdn.star.nesdis.noaa.gov/GOES19/ABI/SECTOR/ne/GEOCOLOR/latest.jpg" data-interval="300" alt="GOES satellite Northeast">
+        <div class="imgmsg">Loading...</div>
+      </div>
+      <div class="panel">
+        <div class="panel-label">Severe Weather Outlook</div>
+        <img class="live" data-src="https://www.spc.noaa.gov/products/outlook/day1otlk.gif" data-interval="600" alt="SPC day 1 outlook">
+        <div class="imgmsg">Loading...</div>
+      </div>
+      <div class="panel">
+        <div class="panel-label">Surface Analysis</div>
+        <img class="live" data-src="https://www.wpc.ncep.noaa.gov/sfc/namussfcwx.gif" data-interval="600" alt="WPC surface analysis">
+        <div class="imgmsg">Loading...</div>
+      </div>
+      <div class="panel">
+        <div class="panel-label">Rainfall Forecast</div>
+        <img class="live" data-src="https://www.wpc.ncep.noaa.gov/qpf/p168i.gif" data-interval="600" alt="WPC rainfall forecast">
+        <div class="imgmsg">Loading...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><h2>River levels</h2></div>
+    <div class="grid medium" id="rivers"><p class="none">Loading...</p></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><h2>Tornado warning checker</h2></div>
+    <p class="note">Look for red on the warnings map over your county.</p>
+    <div class="panel">
+      <iframe class="warn" scrolling="no" src="https://nepafreq.org/w-bgm-tnd-gov.html" title="Tornado warning checker"></iframe>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><h2>Live camera</h2></div>
+    <div class="panel">
+      <div class="panel-label">Milford, PA</div>
+      <iframe class="camera" scrolling="no" src="https://api.wetmet.net/widgets/stream/frame.php?uid=78032a343c5396bf688cf5bf370bcd63" allowfullscreen title="Milford live camera"></iframe>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><h2>Weather radio</h2></div>
+    <div class="grid">
+      <div class="panel">
+        <div class="panel-label">Wilkes Barre (WXL43)</div>
+        <iframe class="audio" scrolling="no" src="https://wxradio.org/PA-WilkesBarre-WXL43" title="Wilkes Barre weather radio"></iframe>
+      </div>
+      <div class="panel">
+        <div class="panel-label">Allentown (WXL39)</div>
+        <iframe class="audio" scrolling="no" src="https://wxradio.org/PA-Allentown-WXL39" title="Allentown weather radio"></iframe>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">NEPAFreq.org</div>
+      <p class="footer-disc">Data from NWS, NOAA and USGS. Informational use only. Not affiliated with any government agency. In an emergency, call 911.</p>
+    </div>
+    <div class="footer-right">
+      <div>© NEPA Freq</div>
+      <div style="margin-top:0.3rem"><a href="https://www.ssb.surf" target="_blank">ssb.surf</a></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  var SAME = { '042103': 'Pike', '042089': 'Monroe', '042069': 'Lackawanna', '042127': 'Wayne' };
+  var NA = 'N/A';
+
+  function h(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+
+  function getJSON(url) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    });
+  }
+
+  function fail(el, msg) { el.replaceChildren(h('p', 'none', msg)); }
+
+  function setMsg(img, text, hide) {
+    var m = img.nextElementSibling;
+    if (!m) return;
+    m.textContent = text || '';
+    m.classList.toggle('hide', !!hide);
+  }
+
+  function refreshImg(img) {
+    var base = img.getAttribute('data-src');
+    var sep = base.indexOf('?') > -1 ? '&' : '?';
+    function tryLoad(url, next) {
+      var t = new Image();
+      t.onload = function () {
+        img.src = url;
+        img.setAttribute('data-ok', '1');
+        setMsg(img, '', true);
+      };
+      t.onerror = function () {
+        if (next) next();
+        else if (!img.hasAttribute('data-ok')) setMsg(img, 'Unavailable right now.', false);
+      };
+      t.src = url;
+    }
+    tryLoad(base + sep + 't=' + Date.now(), function () { tryLoad(base, null); });
+  }
+
+  function stamp() {
+    var s = document.getElementById('stamp');
+    if (s) s.textContent = 'Checked ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  }
+
+  function startImages() {
+    document.querySelectorAll('img.live').forEach(function (img) {
+      refreshImg(img);
+      var secs = parseInt(img.getAttribute('data-interval'), 10) || 300;
+      setInterval(function () { refreshImg(img); }, secs * 1000);
+    });
+    stamp();
+    setInterval(stamp, 60000);
+  }
+
+  function num(v) { return (v && typeof v.value === 'number') ? v.value : null; }
+  function cToF(c) { return c * 9 / 5 + 32; }
+  function compass(deg) {
+    var d = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+    return d[Math.round(deg / 22.5) % 16];
+  }
+  function clock(t) { return new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+
+  function loadAlerts() {
+    var box = document.getElementById('alerts');
+    getJSON('https://api.weather.gov/alerts/active?area=PA').then(function (data) {
+      var seen = {};
+      var items = (data.features || []).filter(function (f) {
+        var codes = (f.properties.geocode && f.properties.geocode.SAME) || [];
+        var hit = codes.some(function (c) { return SAME[c]; });
+        if (!hit || seen[f.id]) return false;
+        seen[f.id] = 1;
+        return true;
+      });
+      box.replaceChildren();
+      if (!items.length) {
+        box.appendChild(h('p', 'none', 'No active alerts.'));
+        return;
+      }
+      items.forEach(function (f) {
+        var p = f.properties;
+        var cls = 'alert';
+        if (/warning/i.test(p.event)) cls += ' warning';
+        else if (/watch/i.test(p.event)) cls += ' watch';
+        var a = h('div', cls);
+        a.appendChild(h('div', 'a-title', p.event));
+        var counties = (p.geocode.SAME || []).filter(function (c) { return SAME[c]; }).map(function (c) { return SAME[c]; });
+        var exp = p.expires ? ', until ' + new Date(p.expires).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+        a.appendChild(h('div', 'a-meta', counties.join(', ') + exp));
+        if (p.headline) a.appendChild(h('div', 'a-head', p.headline));
+        box.appendChild(a);
+      });
+    }).catch(function () { fail(box, 'Unavailable right now.'); });
+  }
+
+  var STATIONS = [
+    ['KAVP', 'Wilkes Barre/Scranton'],
+    ['KMPO', 'Pocono Mountains'],
+    ['KBGM', 'Binghamton NY']
+  ];
+
+  function loadObs() {
+    var box = document.getElementById('obs');
+    Promise.all(STATIONS.map(function (s) {
+      return getJSON('https://api.weather.gov/stations/' + s[0] + '/observations/latest')
+        .then(function (d) { return { name: s[1], p: d.properties }; })
+        .catch(function () { return { name: s[1], p: null }; });
+    })).then(function (rows) {
+      box.replaceChildren();
+      rows.forEach(function (r) {
+        var c = h('div', 'panel');
+        c.appendChild(h('div', 'obs-name', r.name));
+        if (!r.p) {
+          c.appendChild(h('div', 'obs-desc', 'Unavailable right now.'));
+          box.appendChild(c);
+          return;
+        }
+        var p = r.p;
+        c.appendChild(h('div', 'obs-desc', (p.textDescription || NA) + ' at ' + clock(p.timestamp)));
+        var t = num(p.temperature);
+        c.appendChild(h('div', 'obs-temp', t === null ? NA : Math.round(cToF(t)) + '\u00B0F'));
+        var st = h('div', 'stats');
+        function row(k, v) { st.appendChild(h('span', '', k)); st.appendChild(h('span', '', v)); }
+        var feels = num(p.heatIndex); if (feels === null) feels = num(p.windChill);
+        row('Feels like', feels !== null ? Math.round(cToF(feels)) + '\u00B0F' : (t === null ? NA : Math.round(cToF(t)) + '\u00B0F'));
+        var dp = num(p.dewpoint); row('Dew point', dp === null ? NA : Math.round(cToF(dp)) + '\u00B0F');
+        var rh = num(p.relativeHumidity); row('Humidity', rh === null ? NA : Math.round(rh) + '%');
+        var ws = num(p.windSpeed), wd = num(p.windDirection), wg = num(p.windGust);
+        row('Wind', ws === null ? NA : (ws < 1 ? 'Calm' : (wd !== null ? compass(wd) + ' ' : '') + Math.round(ws * 0.621371) + ' mph'));
+        row('Gusts', wg === null ? NA : Math.round(wg * 0.621371) + ' mph');
+        var bp = num(p.barometricPressure); row('Pressure', bp === null ? NA : (bp / 3386.389).toFixed(2) + ' inHg');
+        var vis = num(p.visibility); row('Visibility', vis === null ? NA : Math.round(vis / 1609.34) + ' mi');
+        c.appendChild(st);
+        box.appendChild(c);
       });
     });
-    function refreshMaps() {
-      const ts = new Date().getTime();
-      const wwa = document.getElementById('wwa-map');
-      if (wwa) wwa.src = `https://www.weather.gov/wwamap/png/bgm.png?t=${ts}`;
-    }
-    setInterval(refreshMaps, 60000);
-  </script>
+  }
+
+  function loadForecast() {
+    var box = document.getElementById('forecast');
+    var pt = document.getElementById('fc-loc').value;
+    box.replaceChildren(h('p', 'none', 'Loading...'));
+    getJSON('https://api.weather.gov/points/' + pt).then(function (d) {
+      return getJSON(d.properties.forecast);
+    }).then(function (fc) {
+      box.replaceChildren();
+      fc.properties.periods.forEach(function (p) {
+        var c = h('div', 'panel');
+        c.appendChild(h('div', 'fc-name', p.name));
+        c.appendChild(h('div', 'fc-temp', p.temperature + '\u00B0' + p.temperatureUnit));
+        c.appendChild(h('div', 'fc-short', p.shortForecast));
+        var pop = p.probabilityOfPrecipitation && p.probabilityOfPrecipitation.value;
+        c.appendChild(h('div', 'fc-meta', p.windDirection + ' ' + p.windSpeed + (pop ? ', ' + pop + '% precip' : '')));
+        box.appendChild(c);
+      });
+    }).catch(function () { fail(box, 'Unavailable right now.'); });
+  }
+
+  function titleCase(s) {
+    return s.toLowerCase().replace(/\b[a-z]/g, function (m) { return m.toUpperCase(); })
+      .replace(/\b(Pa|Nj|Ny)\b/g, function (m) { return m.toUpperCase(); })
+      .replace(/-/g, ' ');
+  }
+
+  function loadRivers() {
+    var box = document.getElementById('rivers');
+    var url = 'https://waterservices.usgs.gov/nwis/iv/?format=json&sites=01438500,01536500,01536000,01447500&parameterCd=00060,00065&siteStatus=all';
+    getJSON(url).then(function (d) {
+      var sites = {}, order = [];
+      (d.value.timeSeries || []).forEach(function (ts) {
+        var id = ts.sourceInfo.siteCode[0].value;
+        if (!sites[id]) { sites[id] = { name: ts.sourceInfo.siteName, stage: null, flow: null, time: null }; order.push(id); }
+        var vals = ts.values[0].value;
+        if (!vals.length) return;
+        var last = vals[vals.length - 1];
+        var v = parseFloat(last.value);
+        if (isNaN(v) || v <= -999) return;
+        var code = ts.variable.variableCode[0].value;
+        if (code === '00065') sites[id].stage = v;
+        if (code === '00060') sites[id].flow = v;
+        sites[id].time = last.dateTime;
+      });
+      box.replaceChildren();
+      if (!order.length) { fail(box, 'Unavailable right now.'); return; }
+      order.forEach(function (id) {
+        var s = sites[id];
+        var c = h('div', 'panel');
+        c.appendChild(h('div', 'obs-name', titleCase(s.name)));
+        c.appendChild(h('div', 'obs-desc', s.time ? 'Updated ' + clock(s.time) : NA));
+        c.appendChild(h('div', 'obs-temp', s.stage === null ? NA : s.stage.toFixed(2) + ' ft'));
+        var st = h('div', 'stats');
+        st.appendChild(h('span', '', 'Flow'));
+        st.appendChild(h('span', '', s.flow === null ? NA : Math.round(s.flow).toLocaleString() + ' cfs'));
+        c.appendChild(st);
+        box.appendChild(c);
+      });
+    }).catch(function () { fail(box, 'Unavailable right now.'); });
+  }
+
+  document.getElementById('fc-loc').addEventListener('change', loadForecast);
+  startImages();
+  loadAlerts(); loadObs(); loadForecast(); loadRivers();
+  setInterval(loadAlerts, 120000);
+  setInterval(loadObs, 600000);
+  setInterval(loadForecast, 1800000);
+  setInterval(loadRivers, 600000);
+</script>
 </body>
 </html>
