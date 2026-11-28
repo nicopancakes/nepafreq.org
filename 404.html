@@ -1,34 +1,163 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>404</title>
-<style>
-body{
-  margin:0;
-  height:100vh;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  align-items:center;
-}
-img{
-  width:500px;
-  max-width:90%;
-}
-button{
-  margin-top:20px;
-  padding:10px 25px;
-  cursor:pointer;
-}
-</style>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex"/>
+  <link rel="shortcut icon" href="https://nepafreq.org/src/favicon.ico" sizes="256x256" type="image/png"/>
+  <title>Page Not Found</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --bg-raised: #161b22;
+      --border: #21262d;
+      --border-light: #30363d;
+      --text: #e6edf3;
+      --muted: #7d8590;
+      --muted-light: #9ba3ad;
+      --sans: 'DM Sans', system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body { min-height: 100%; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      height: 64px;
+      padding: 0 5%;
+      display: flex;
+      align-items: center;
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 3rem 5%;
+    }
+
+    .art {
+      width: 420px;
+      max-width: 90%;
+      height: auto;
+      margin-bottom: 2rem;
+    }
+
+    .code {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.9rem;
+    }
+
+    p {
+      color: var(--muted-light);
+      font-size: 1rem;
+      max-width: 420px;
+      line-height: 1.7;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+      margin-top: 2rem;
+    }
+
+    .btn {
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 10px 22px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .btn.primary {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+    .btn.primary:hover { background: var(--muted-light); border-color: var(--muted-light); }
+
+    .btn.secondary {
+      background: transparent;
+      color: var(--text);
+    }
+    .btn.secondary:hover { background: var(--bg-raised); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 5%;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+  </style>
 </head>
 <body>
 
-<img src="src/404.png" alt="Image">
+<header class="topbar">
+  <nav class="nav">
+    <a href="https://nepafreq.org" class="logo"><span style="font-style:italic;font-weight:500;letter-spacing:-0.02em">NEPAFreq.org</span></a>
+  </nav>
+</header>
 
-<button onclick="location.href='https://nepafreq.org'">
-  Return to Home
-</button>
+<main>
+  <img class="art" src="https://nepafreq.org/src/404.png" alt="Page not found" onerror="this.style.display='none'">
+  <div class="code">Error 404</div>
+  <h1>Page not found</h1>
+  <p>The page you are looking for does not exist or has been moved.</p>
+  <div class="actions">
+    <a class="btn primary" href="https://nepafreq.org">Return Home</a>
+    <a class="btn secondary" href="https://nepafreq.org/contact">Contact</a>
+  </div>
+</main>
+
+<footer>© NEPA Freq</footer>
 
 </body>
 </html>
