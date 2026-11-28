@@ -1,5 +1,6 @@
 (function () {
   "use strict";
+
   var ALLOWED = ["nepafreq.org", "cdpn.io", "codepen.io", "neparadio.org"];
   var host = location.hostname.toLowerCase();
   var ok = ALLOWED.some(function (d) { return host === d || host.endsWith("." + d); });
@@ -8,10 +9,8 @@
     console.error("[db] domain not allowed:", host);
     return;
   }
-  var base = document.currentScript
-    ? document.currentScript.src.replace(/[^\/]*$/, "")
-    : "/db/";
-  var URL_ = base + "https://nepafreq.org/db/data.json";
+
+  var URL_ = "https://nepafreq.org/db/data.json";
   var MAX = 3;
 
   function done(db) {
@@ -19,6 +18,7 @@
     console.log("[db] OK,", db.frequencies.length, "frequencies");
     window.dispatchEvent(new Event("db-ready"));
   }
+
   function load(n) {
     fetch(URL_)
       .then(function (r) {
@@ -39,5 +39,6 @@
         }
       });
   }
+
   load(1);
 })();
