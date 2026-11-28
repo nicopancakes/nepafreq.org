@@ -1,4 +1,4 @@
-## NEPAfreq.org
+## NEPAfreq.org v2.0 Nov 2026
 
 > An Online Database of Freqencies in the Northeast Pennsylvania Area, and Surrounding Counties.
 
