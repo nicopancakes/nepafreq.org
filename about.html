@@ -1,211 +1,301 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="About NEPA Freq - Northeast Pennsylvania Radio Frequency Database">
-    <title>About</title>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-    
-    <style>
-        :root {
-            --bg: #0f0f0f;
-            --text: #ffffff;
-            --muted: #b8b8b8;
-            --surface: #181818;
-            --surface-strong: #222222;
-            --border: #303030;
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        
-        body {
-            background: var(--bg);
-            color: var(--text);
-            font-family: 'Inter', system-ui, sans-serif;
-            line-height: 1.7;
-        }
-        .topbar {
-            background: var(--bg);
-            border-bottom: 1px solid var(--border);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-        .nav {
-            min-height: 76px;
-            padding: 0 5%;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            max-width: 1280px;
-            margin: 0 auto;
-        }
-        .logo {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 2.1rem;
-            font-weight: 700;
-            letter-spacing: -0.05em;
-            color: var(--text);
-            text-decoration: none;
-        }
-        .links {
-            display: flex;
-            gap: 8px;
-            font-weight: 700;
-        }
-        .links a {
-            color: var(--text);
-            text-decoration: none;
-            font-size: 0.97rem;
-            padding: 10px 18px;
-            border-radius: 999px;
-            transition: all 0.2s;
-        }
-        .links a:hover,
-        .links a.active {
-            background: var(--text);
-            color: var(--bg);
-        }
-        .hero {
-            padding: 4.5rem 5% 3rem;
-            text-align: center;
-            border-bottom: 1px solid var(--border);
-        }
-        
-        .hero h1 {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: clamp(2.4rem, 6vw, 3.8rem);
-            line-height: 1.1;
-            letter-spacing: -0.04em;
-            font-weight: 700;
-            margin-bottom: 0.8rem;
-        }
-        
-        .hero p {
-            color: var(--muted);
-            font-size: 1.15rem;
-            max-width: 680px;
-            margin: 0 auto;
-        }
-        
-        main {
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 4rem 5% 5rem;
-        }
-        
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 2.5rem;
-            margin-bottom: 2.5rem;
-        }
-        
-        h2 {
-            font-size: 1.75rem;
-            margin-bottom: 1.2rem;
-        }
-        
-        ul {
-            padding-left: 1.4rem;
-            line-height: 1.8;
-        }
-        
-        ul li {
-            margin-bottom: 0.8rem;
-        }
-        
-        footer {
-            text-align: center;
-            padding: 4rem 5% 3rem;
-            color: var(--muted);
-            border-top: 1px solid var(--border);
-            font-size: 0.9rem;
-            line-height: 1.6;
-        }
-        
-        .floating-btn {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: #22d3ee;
-            color: #0a0a0a;
-            padding: 12px 18px;
-            border-radius: 12px;
-            text-decoration: none;
-            font-weight: 600;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-            z-index: 9999;
-            transition: all 0.2s ease;
-        }
-        
-        .floating-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 6px 20px rgba(34, 211, 238, 0.3);
-        }
-        
-        @media (max-width: 768px) {
-            .links a { padding: 8px 12px; font-size: 0.9rem; }
-        }
-    </style>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="About NEPA Freq - Northeast Pennsylvania Radio Frequency Database"/>
+  <link rel="shortcut icon" href="https://nepafreq.org/src/favicon.ico" sizes="256x256" type="image/png"/>
+  <title>About NEPAFreq.org</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --bg-raised: #161b22;
+      --bg-high: #1c2330;
+      --border: #21262d;
+      --border-light: #30363d;
+      --text: #e6edf3;
+      --muted: #7d8590;
+      --muted-light: #9ba3ad;
+      --mono: 'DM Mono', 'Courier New', monospace;
+      --sans: 'DM Sans', system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav {
+      height: 64px;
+      padding: 0 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      font-family: var(--sans);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+
+    .links {
+      display: flex;
+      gap: 2px;
+      align-items: center;
+    }
+
+    .links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 6px 14px;
+      transition: color 0.15s;
+    }
+
+    .links a:hover {
+      color: var(--muted-light);
+    }
+
+    .links a.active {
+      color: var(--text);
+      font-weight: 600;
+    }
+    .hero {
+      padding: 5rem 5% 4rem;
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    .hero h1 {
+      font-family: var(--sans);
+      font-size: clamp(2.4rem, 5.5vw, 4rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      margin-bottom: 1rem;
+    }
+
+    .hero p {
+      color: var(--muted-light);
+      font-size: 1rem;
+      max-width: 520px;
+      line-height: 1.7;
+    }
+    main {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 5% 6rem;
+    }
+
+    .content {
+      max-width: 720px;
+    }
+    .section {
+      padding: 2rem 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .section h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.9rem;
+      letter-spacing: 0.01em;
+    }
+
+    .section p {
+      color: var(--muted-light);
+      font-size: 0.95rem;
+      line-height: 1.75;
+    }
+
+    .section p + p {
+      margin-top: 0.75rem;
+    }
+
+    .section p strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .item-list {
+      list-style: none;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .item-list li {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+      color: var(--muted-light);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .item-list li::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--border-light);
+      flex-shrink: 0;
+      position: relative;
+      top: -2px;
+    }
+
+    .last-updated {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2.5rem;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 3rem 5%;
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .footer-brand {
+      font-family: var(--sans);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--muted-light);
+      margin-bottom: 0.4rem;
+    }
+
+    .footer-disc {
+      color: var(--muted);
+      font-size: 0.82rem;
+      max-width: 520px;
+      line-height: 1.65;
+    }
+
+    .footer-right {
+      text-align: right;
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .footer-right a {
+      color: var(--muted);
+      text-underline-offset: 3px;
+    }
+
+    @media (max-width: 860px) {
+      .links a { padding: 5px 10px; font-size: 0.82rem; }
+      .hero { padding: 3.5rem 5% 3rem; }
+    }
+
+    @media (max-width: 540px) {
+      .links { display: none; }
+    }
+  </style>
 </head>
 <body>
-
 <header class="topbar">
-    <nav class="nav">
-        <a href="index.html" class="logo">NEPA<span class="accent">Freq.org</span></a>
-        
-        <div class="links">
-            <a href="https://nepafreq.org">Home</a>
-            <a href="about" class="active">About</a>
-            <a href="https://webcad.pikepa.org/pages/public/liveincidents.aspx" target="_blank">WebCAD</a>
-            <a href="contact">Contact</a>
-        </div>
-    </nav>
+  <nav class="nav">
+    <a href="/" class="logo"><span style="font-style:italic;font-weight:500;letter-spacing:-0.02em">NEPAFreq.org</span></a>
+    <div class="links">
+      <a href="https://nepafreq.org">Home</a>
+      <a href="/about" class="active">About</a>
+      <a href="https://webcad.pikepa.org/pages/public/liveincidents.aspx" target="_blank">WebCAD</a>
+      <a href="https://webcad.pikepa.org/pages/public/feedreader.asp">Pike Press</a>
+      <a href="/contact">Contact</a>
+      <a href="/wdocs">Weather Docs</a>
+    </div>
+  </nav>
 </header>
-
 <section class="hero">
-    <h1>About NEPA Frequencies</h1>
-    <p>A community project for radio enthusiasts in Northeast Pennsylvania</p>
+  <h1>About</h1>
+  <p>A community project for radio enthusiasts in Northeast Pennsylvania.</p>
 </section>
 
 <main>
-    <div class="card">
-        <p><strong>NEPA Freq</strong> is a simple completely static reference site for radio frequencies in Northeast Pennsylvania, specifically Pike, Monroe, Lackawanna, and Wayne counties.</p>
+  <div class="content">
+
+    <div class="section">
+      <p><strong>NEPA Freq</strong> is a completely static reference site for radio frequencies in Northeast Pennsylvania, specifically Pike, Monroe, Lackawanna, and Wayne counties.</p>
     </div>
 
-    <div class="card">
-        <h2>Why This Site Exists</h2>
-        <p>Created in 2025 by a local radio enthusiast and made public in 2026, NEPA Freq was built for scanner users, ham radio operators, and anyone who needs quick access to public safety and amateur radio frequencies in the region.</p>
-        <p>All data is collected from publicly available sources and manually checked & verified.</p>
+    <div class="section">
+      <h2>Why this exists</h2>
+      <p>Created in 2025 by a local radio enthusiast and made public in 2026, NEPA Freq was built for scanner users, ham radio operators, and anyone who needs quick access to public safety and amateur radio frequencies in the region.</p>
+      <p>All data is collected from publicly available sources and manually checked and verified.</p>
     </div>
 
-    <div class="card">
-        <h2>What You’ll Find Here</h2>
-        <ul>
-            <li>Police, Fire, and EMS dispatch & operational frequencies</li>
-            <li>Department of Transportation channels</li>
-            <li>NOAA Weather Radio frequencies</li>
-            <li>Other public safety and amateur radio channels</li>
-        </ul>
+    <div class="section">
+      <h2>What you'll find here</h2>
+      <ul class="item-list">
+        <li>Police, Fire, and EMS dispatch and operational frequencies</li>
+        <li>Department of Transportation channels</li>
+        <li>NOAA Weather Radio frequencies</li>
+        <li>Other public safety and amateur radio channels</li>
+      </ul>
     </div>
 
-    <div class="card">
-        <h2>Disclaimer</h2>
-        <p>All frequencies listed are from public sources and are legal to listen to in the United States. This site is not affiliated with any government agency, police, fire, EMS, or private company.</p>
-        <p>Frequencies can change or become inactive without notice. Use this information at your own risk and always ensure compliance with local, state, and federal laws.</p>
+    <div class="section">
+      <h2>Disclaimer</h2>
+      <p>All frequencies listed are from public sources and are legal to listen to in the United States. This site is not affiliated with any government agency, police, fire, EMS, or private company.</p>
+      <p>Frequencies can change or become inactive without notice. Use this information at your own risk and ensure compliance with local, state, and federal laws.</p>
     </div>
-
-    <p style="text-align: center; opacity: 0.7; margin-top: 2rem;">Last updated: 5/18/2026</p>
+  </div>
 </main>
 
 <footer>
-    <p>© NEPA Freq</p>
-    <p>This site is independently run and not affiliated with any government or agency.</p>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">NEPAFreq.org</div>
+      <p class="footer-disc">Frequencies compiled from publicly available sources for informational and educational purposes only. Accuracy and current validity are not guaranteed. Not affiliated with any government agency. Users must comply with all applicable laws.</p>
+    </div>
+    <div class="footer-right">
+      <div>© NEPA Freq</div>
+      <div style="margin-top:0.3rem"><a href="https://www.ssb.surf" target="_blank">ssb.surf</a></div>
+    </div>
+  </div>
 </footer>
-</a>
 
 </body>
 </html>
