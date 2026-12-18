@@ -16,18 +16,6 @@
       z-index: 101;
     }
 
-    .announcement-banner::before {
-      content: "";
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      margin-right: 10px;
-      border-radius: 50%;
-      background: var(--accent, #3730a3);
-      box-shadow: 0 0 0 3px rgba(55, 48, 163, 0.25);
-      vertical-align: middle;
-    }
-
     .announcement-banner a {
       color: var(--text, #e6edf3);
       font-weight: 600;
