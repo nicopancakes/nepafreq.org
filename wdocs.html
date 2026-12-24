@@ -1,631 +1,529 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Live weather for Northeast Pennsylvania"/>
-  <link rel="shortcut icon" href="https://nepafreq.org/src/favicon.ico" sizes="256x256" type="image/png"/>
-  <title>NEPA Weatherdocs</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #0d1117;
-      --bg-raised: #161b22;
-      --bg-high: #1c2330;
-      --border: #21262d;
-      --border-light: #30363d;
-      --text: #e6edf3;
-      --muted: #7d8590;
-      --muted-light: #9ba3ad;
-      --red: #f85149;
-      --amber: #d29922;
-      --sans: 'DM Sans', system-ui, sans-serif;
-    }
-
-    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-    html { scroll-behavior: smooth; overflow-x: hidden; }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--sans);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
-
-    .topbar {
-      background: var(--bg);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-
-    .nav {
-      height: 64px;
-      padding: 0 5%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      max-width: 1360px;
-      margin: 0 auto;
-    }
-
-    .logo {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--text);
-      text-decoration: none;
-      letter-spacing: -0.01em;
-    }
-
-    .links { display: flex; gap: 2px; align-items: center; }
-
-    .links a {
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 500;
-      padding: 6px 14px;
-      transition: color 0.15s;
-    }
-    .links a:hover { color: var(--muted-light); }
-    .links a.active { color: var(--text); font-weight: 600; }
-
-    .hero {
-      padding: 4rem 5% 2.5rem;
-      max-width: 1360px;
-      margin: 0 auto;
-    }
-
-    .hero h1 {
-      font-size: clamp(2.4rem, 5.5vw, 4rem);
-      font-weight: 700;
-      line-height: 1.1;
-      letter-spacing: -0.03em;
-    }
-
-    main {
-      max-width: 1360px;
-      margin: 0 auto;
-      padding: 0 5% 5rem;
-    }
-
-    .section {
-      padding: 2rem 0;
-      border-top: 1px solid var(--border);
-    }
-    .section:first-child { border-top: none; padding-top: 0; }
-
-    .section-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 0.75rem;
-      margin-bottom: 1rem;
-    }
-
-    .section h2 {
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--muted);
-      letter-spacing: 0.01em;
-    }
-
-    .note {
-      color: var(--muted-light);
-      font-size: 0.9rem;
-      margin-bottom: 1rem;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 1rem;
-    }
-    .grid.small { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
-    .grid.medium { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-
-    .panel {
-      background: var(--bg-raised);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1rem;
-    }
-
-    .panel-label {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--muted-light);
-      margin-bottom: 0.7rem;
-    }
-
-    .panel img,
-    .panel iframe {
-      display: block;
-      width: 100%;
-      border: none;
-      border-radius: 6px;
-      background: var(--bg-high);
-      overflow: hidden;
-    }
-
-    .panel img { height: auto; }
-    img.live:not([data-ok]) { display: none; }
-
-    .imgmsg {
-      color: var(--muted);
-      font-size: 0.85rem;
-      padding: 2rem 0;
-      text-align: center;
-    }
-    .imgmsg.hide { display: none; }
-
-    .panel iframe.audio { height: 60px; }
-    .panel iframe.warn { height: 240px; }
-
-    .camera {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      min-height: 420px;
-      max-height: 85vh;
-    }
-
-    .stamp {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 1rem;
-    }
-
-    .select {
-      background: var(--bg-raised);
-      color: var(--text);
-      border: 1px solid var(--border-light);
-      border-radius: 8px;
-      font-family: var(--sans);
-      font-size: 0.9rem;
-      padding: 6px 10px;
-    }
-
-    .alert {
-      background: var(--bg-raised);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--border-light);
-      border-radius: 10px;
-      padding: 0.9rem 1.1rem;
-      margin-bottom: 0.75rem;
-    }
-    .alert.warning { border-left-color: var(--red); }
-    .alert.watch { border-left-color: var(--amber); }
-    .alert .a-title { font-weight: 600; font-size: 0.95rem; }
-    .alert .a-meta { color: var(--muted-light); font-size: 0.85rem; margin-top: 0.2rem; }
-    .alert .a-head { color: var(--muted); font-size: 0.85rem; margin-top: 0.4rem; }
-
-    .none { color: var(--muted-light); font-size: 0.95rem; }
-
-    .obs-name { font-weight: 600; font-size: 0.95rem; }
-    .obs-desc { color: var(--muted); font-size: 0.85rem; margin-bottom: 0.5rem; }
-    .obs-temp { font-size: 2.4rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 0.7rem; }
-    .stats {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.35rem 1rem;
-      font-size: 0.85rem;
-    }
-    .stats span:nth-child(odd) { color: var(--muted); }
-    .stats span:nth-child(even) { color: var(--text); text-align: right; }
-
-    .fc-name { font-weight: 600; font-size: 0.95rem; }
-    .fc-temp { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; margin: 0.15rem 0; }
-    .fc-short { color: var(--muted-light); font-size: 0.85rem; }
-    .fc-meta { color: var(--muted); font-size: 0.8rem; margin-top: 0.4rem; }
-
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 3rem 5%;
-      max-width: 1360px;
-      margin: 0 auto;
-    }
-
-    .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 2rem;
-      justify-content: space-between;
-      align-items: flex-start;
-    }
-
-    .footer-brand {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--muted-light);
-      margin-bottom: 0.4rem;
-    }
-
-    .footer-disc {
-      color: var(--muted);
-      font-size: 0.82rem;
-      max-width: 520px;
-      line-height: 1.65;
-    }
-
-    .footer-right { text-align: right; font-size: 0.8rem; color: var(--muted); }
-    .footer-right a { color: var(--muted); text-underline-offset: 3px; }
-
-    @media (max-width: 860px) {
-      .links a { padding: 5px 10px; font-size: 0.82rem; }
-      .hero { padding: 3rem 5% 2rem; }
-    }
-    @media (max-width: 540px) {
-      .links { display: none; }
-      .grid { grid-template-columns: 1fr; }
-      .camera { min-height: 260px; }
-    }
-  </style>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Live weather for Northeast Pennsylvania"/>
+<link rel="shortcut icon" href="https://nepafreq.org/src/favicon.ico" sizes="256x256" type="image/png"/>
+<title>NEPA Weatherdocs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--bg-raised:#161b22;--bg-high:#1c2330;--border:#21262d;--border-light:#30363d;--text:#e6edf3;--muted:#7d8590;--muted-light:#9ba3ad;--red:#f85149;--amber:#d29922;--sans:'DM Sans',system-ui,sans-serif}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.topbar{background:var(--bg);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.nav{height:64px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;max-width:1360px;margin:0 auto}
+.logo{font-size:1.1rem;font-weight:700;color:var(--text);text-decoration:none;letter-spacing:-.01em}
+.links{display:flex;gap:2px;align-items:center}
+.links a{color:var(--muted);text-decoration:none;font-size:.9rem;font-weight:500;padding:6px 14px;transition:color .15s}
+.links a:hover{color:var(--muted-light)}
+.links a.active{color:var(--text);font-weight:600}
+.hero{padding:4rem 5% 2.5rem;max-width:1360px;margin:0 auto}
+.hero h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:700;line-height:1.1;letter-spacing:-.03em}
+main{max-width:1360px;margin:0 auto;padding:0 5% 5rem}
+.section{padding:2rem 0;border-top:1px solid var(--border)}
+.section:first-child{border-top:none;padding-top:0}
+.section-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:1rem}
+.section h2{font-size:1rem;font-weight:600;color:var(--muted);letter-spacing:.01em}
+.note{color:var(--muted-light);font-size:.9rem;margin-bottom:1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1rem}
+.grid.small{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.grid.medium{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.panel{background:var(--bg-raised);border:1px solid var(--border);border-radius:10px;padding:1rem}
+.panel-label{font-size:.9rem;font-weight:600;color:var(--muted-light);margin-bottom:.7rem}
+.panel img,.panel iframe{display:block;width:100%;border:none;border-radius:6px;background:var(--bg-high);overflow:hidden}
+.panel img{height:auto}
+img.live:not([data-ok]){display:none}
+.imgmsg{color:var(--muted);font-size:.85rem;padding:2rem 0;text-align:center}
+.imgmsg.hide{display:none}
+.panel iframe.audio{height:60px}
+.panel iframe.warn{height:240px}
+.camera{width:100%;aspect-ratio:16/9;min-height:420px;max-height:85vh}
+.stamp{font-size:.8rem;color:var(--muted);margin-top:1rem}
+.select{background:var(--bg-raised);color:var(--text);border:1px solid var(--border-light);border-radius:8px;font-family:var(--sans);font-size:.9rem;padding:6px 10px}
+.alert{background:var(--bg-raised);border:1px solid var(--border);border-left:3px solid var(--border-light);border-radius:10px;padding:.9rem 1.1rem;margin-bottom:.75rem}
+.alert.warning{border-left-color:var(--red)}
+.alert.watch{border-left-color:var(--amber)}
+.alert .a-title{font-weight:600;font-size:.95rem}
+.alert .a-meta{color:var(--muted-light);font-size:.85rem;margin-top:.2rem}
+.alert .a-head{color:var(--muted);font-size:.85rem;margin-top:.4rem}
+.none{color:var(--muted-light);font-size:.95rem}
+.obs-name{font-weight:600;font-size:.95rem}
+.obs-desc{color:var(--muted);font-size:.85rem;margin-bottom:.5rem}
+.obs-temp{font-size:2.4rem;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-bottom:.7rem}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:.35rem 1rem;font-size:.85rem}
+.stats span:nth-child(odd){color:var(--muted)}
+.stats span:nth-child(even){color:var(--text);text-align:right}
+.fc-name{font-weight:600;font-size:.95rem}
+.fc-temp{font-size:1.6rem;font-weight:700;letter-spacing:-.02em;margin:.15rem 0}
+.fc-short{color:var(--muted-light);font-size:.85rem}
+.fc-meta{color:var(--muted);font-size:.8rem;margin-top:.4rem}
+footer{border-top:1px solid var(--border);padding:3rem 5%;max-width:1360px;margin:0 auto}
+.footer-inner{display:flex;flex-wrap:wrap;gap:2rem;justify-content:space-between;align-items:flex-start}
+.footer-brand{font-size:.95rem;font-weight:700;color:var(--muted-light);margin-bottom:.4rem}
+.footer-disc{color:var(--muted);font-size:.82rem;max-width:520px;line-height:1.65}
+.footer-right{text-align:right;font-size:.8rem;color:var(--muted)}
+.footer-right a{color:var(--muted);text-underline-offset:3px}
+@media (max-width:860px){.links a{padding:5px 10px;font-size:.82rem}.hero{padding:3rem 5% 2rem}}
+@media (max-width:540px){.links{display:none}.grid{grid-template-columns:1fr}.camera{min-height:260px}}
+.panel:has(img.live){background:none;border:0;padding:0}
+img.live{cursor:zoom-in}
+.toggle{background:var(--bg-raised);color:var(--text);border:1px solid var(--border-light);border-radius:8px;font:600 .9rem var(--sans);padding:8px 16px;margin:.5rem 0;cursor:pointer}
+.panel iframe[data-stream]:not([src]){display:none}
+.panel iframe.outage{height:420px;background:#fff}
+.panel a{color:var(--text)}
+#tor{padding:1.25rem;border-radius:10px;font-size:1.3rem;font-weight:700;text-align:center;background:#484f58;color:#fff}
+#tor.warning{background:#c62828}
+#tor.watch{background:#ffd60a;color:#000}
+#zoom{margin:auto;border:0;padding:0;background:none;max-width:96vw;max-height:96vh}
+#zoom::backdrop{background:rgba(0,0,0,.9)}
+#zoom img{display:block;width:96vw;height:92vh;object-fit:contain;cursor:zoom-out}
+.wise{display:block;width:100%;max-width:900px;aspect-ratio:1/1;margin:0 auto;border:0;border-radius:8px}
+.stamp a{color:var(--text)}
+.alert[role=button]{cursor:pointer}
+#alert-detail{margin-bottom:1rem}
+#tor-data .panel{margin-top:.75rem}
+.full p{margin-top:.6rem;font-size:.9rem;white-space:pre-line}
+</style>
 </head>
 <body>
-<header class="topbar">
-  <nav class="nav">
-    <a href="/" class="logo"><span style="font-style:italic;font-weight:500;letter-spacing:-0.02em">NEPAFreq.org</span></a>
-    <div class="links">
-      <a href="https://nepafreq.org">Home</a>
-      <a href="/about">About</a>
-      <a href="https://webcad.pikepa.org/pages/public/liveincidents.aspx" target="_blank">WebCAD</a>
-      <a href="https://webcad.pikepa.org/pages/public/feedreader.asp">Pike Press</a>
-      <a href="/contact">Contact</a>
-      <a href="/wdocs" class="active">Weather Docs</a>
-    </div>
-  </nav>
-</header>
-
-<section class="hero">
-  <h1>NEPA Weather</h1>
-</section>
-
+<header class="topbar"><nav class="nav">
+<a href="/" class="logo"><span style="font-style:italic;font-weight:500;letter-spacing:-0.02em">NEPAFreq.org</span></a>
+<div class="links">
+<a href="https://nepafreq.org">Home</a>
+<a href="/about">About</a>
+<a href="https://webcad.pikepa.org/pages/public/liveincidents.aspx" target="_blank">WebCAD</a>
+<a href="https://webcad.pikepa.org/pages/public/feedreader.asp">Pike Press</a>
+<a href="/contact">Contact</a>
+<a href="/wdocs" class="active">Weather Docs</a>
+</div>
+</nav></header>
+<section class="hero"><h1>NEPA Weather</h1></section>
 <main>
+<div class="section"><div class="section-head"><h2>Active alerts</h2></div><div id="alert-detail" class="panel" hidden></div><div id="alerts"><p class="none">Loading...</p></div></div>
+<div class="section"><div class="section-head"><h2>Current conditions</h2></div><div class="grid medium" id="obs"><p class="none">Loading...</p></div></div>
+<div class="section">
+<div class="section-head"><h2>Forecast</h2>
+<select class="select" id="fc-loc" aria-label="Forecast location">
+<option value="41.3226,-74.8024">Milford</option>
+<option value="41.5762,-75.2585">Honesdale</option>
+<option value="40.9868,-75.1946">Stroudsburg</option>
+<option value="41.4090,-75.6624">Scranton</option>
+</select></div>
+<div class="grid small" id="forecast"><p class="none">Loading...</p></div>
+</div>
+<div class="section">
+<div class="section-head"><h2>Radar and warnings</h2></div>
+<div class="grid">
+<div class="panel"><div class="panel-label">Binghamton Radar (KBGM)</div><img class="live" data-src="https://radar.weather.gov/ridge/standard/KBGM_0.gif" data-loop="KBGM" data-interval="60" alt="KBGM radar loop"><div class="imgmsg">Loading...</div></div>
+<div class="panel"><div class="panel-label">Mount Holly Radar (KDIX)</div><img class="live" data-src="https://radar.weather.gov/ridge/standard/KDIX_0.gif" data-loop="KDIX" data-interval="60" alt="KDIX radar loop"><div class="imgmsg">Loading...</div></div>
+<div class="panel"><div class="panel-label">State College Radar (KCCX)</div><img class="live" data-src="https://radar.weather.gov/ridge/standard/KCCX_0.gif" data-loop="KCCX" data-interval="60" alt="KCCX radar loop"><div class="imgmsg">Loading...</div></div>
+<div class="panel"><div class="panel-label">Watches and Warnings</div><img class="live" data-src="https://www.weather.gov/wwamap/png/bgm.png" data-interval="60" alt="NWS Binghamton warnings map"><div class="imgmsg">Loading...</div></div>
+</div>
 
-  <div class="section">
-    <div class="section-head"><h2>Active alerts</h2></div>
-    <div id="alerts"><p class="none">Loading...</p></div>
-  </div>
-
-  <div class="section">
-    <div class="section-head"><h2>Current conditions</h2></div>
-    <div class="grid medium" id="obs"><p class="none">Loading...</p></div>
-  </div>
-
-  <div class="section">
-    <div class="section-head">
-      <h2>Forecast</h2>
-      <select class="select" id="fc-loc" aria-label="Forecast location">
-        <option value="41.3226,-74.8024">Milford</option>
-        <option value="41.5762,-75.2585">Honesdale</option>
-        <option value="40.9868,-75.1946">Stroudsburg</option>
-        <option value="41.4090,-75.6624">Scranton</option>
-      </select>
-    </div>
-    <div class="grid small" id="forecast"><p class="none">Loading...</p></div>
-  </div>
-
-  <div class="section">
-    <div class="section-head"><h2>Radar and warnings</h2></div>
-    <div class="grid">
-      <div class="panel">
-        <div class="panel-label">Binghamton Radar (KBGM)</div>
-        <img class="live" data-src="https://radar.weather.gov/ridge/standard/KBGM_loop.gif" data-interval="60" alt="KBGM radar loop">
-        <div class="imgmsg">Loading...</div>
-      </div>
-      <div class="panel">
-        <div class="panel-label">Mount Holly Radar (KDIX)</div>
-        <img class="live" data-src="https://radar.weather.gov/ridge/standard/KDIX_loop.gif" data-interval="60" alt="KDIX radar loop">
-        <div class="imgmsg">Loading...</div>
-      </div>
-      <div class="panel">
-        <div class="panel-label">State College Radar (KCCX)</div>
-        <img class="live" data-src="https://radar.weather.gov/ridge/standard/KCCX_loop.gif" data-interval="60" alt="KCCX radar loop">
-        <div class="imgmsg">Loading...</div>
-      </div>
-      <div class="panel">
-        <div class="panel-label">Watches and Warnings</div>
-        <img class="live" data-src="https://www.weather.gov/wwamap/png/bgm.png" data-interval="60" alt="NWS Binghamton warnings map">
-        <div class="imgmsg">Loading...</div>
-      </div>
-    </div>
-    <div class="stamp" id="stamp"></div>
-  </div>
-
-  <div class="section">
-    <div class="section-head"><h2>Satellite and maps</h2></div>
-    <div class="grid">
-      <div class="panel">
-        <div class="panel-label">Northeast Satellite</div>
-        <img class="live" data-src="https://cdn.star.nesdis.noaa.gov/GOES19/ABI/SECTOR/ne/GEOCOLOR/latest.jpg" data-interval="300" alt="GOES satellite Northeast">
-        <div class="imgmsg">Loading...</div>
-      </div>
-      <div class="panel">
-        <div class="panel-label">Severe Weather Outlook</div>
-        <img class="live" data-src="https://www.spc.noaa.gov/products/outlook/day1otlk.gif" data-interval="600" alt="SPC day 1 outlook">
-        <div class="imgmsg">Loading...</div>
-      </div>
-      <div class="panel">
-        <div class="panel-label">Surface Analysis</div>
-        <img class="live" data-src="https://www.wpc.ncep.noaa.gov/sfc/namussfcwx.gif" data-interval="600" alt="WPC surface analysis">
-        <div class="imgmsg">Loading...</div>
-      </div>
-      <div class="panel">
-        <div class="panel-label">Rainfall Forecast</div>
-        <img class="live" data-src="https://www.wpc.ncep.noaa.gov/qpf/p168i.gif" data-interval="600" alt="WPC rainfall forecast">
-        <div class="imgmsg">Loading...</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="section">
-    <div class="section-head"><h2>River levels</h2></div>
-    <div class="grid medium" id="rivers"><p class="none">Loading...</p></div>
-  </div>
-
-  <div class="section">
-    <div class="section-head"><h2>Tornado warning checker</h2></div>
-    <p class="note">Look for red on the warnings map over your county.</p>
-    <div class="panel">
-      <iframe class="warn" scrolling="no" src="https://nepafreq.org/w-bgm-tnd-gov.html" title="Tornado warning checker"></iframe>
-    </div>
-  </div>
-
-  <div class="section">
-    <div class="section-head"><h2>Live camera</h2></div>
-    <div class="panel">
-      <div class="panel-label">Milford, PA</div>
-      <iframe class="camera" scrolling="no" src="https://api.wetmet.net/widgets/stream/frame.php?uid=78032a343c5396bf688cf5bf370bcd63" allowfullscreen title="Milford live camera"></iframe>
-    </div>
-  </div>
-
-  <div class="section">
-    <div class="section-head"><h2>Weather radio</h2></div>
-    <div class="grid">
-      <div class="panel">
-        <div class="panel-label">Wilkes Barre (WXL43)</div>
-        <iframe class="audio" scrolling="no" src="https://wxradio.org/PA-WilkesBarre-WXL43" title="Wilkes Barre weather radio"></iframe>
-      </div>
-      <div class="panel">
-        <div class="panel-label">Allentown (WXL39)</div>
-        <iframe class="audio" scrolling="no" src="https://wxradio.org/PA-Allentown-WXL39" title="Allentown weather radio"></iframe>
-      </div>
-    </div>
-  </div>
-
+</div>
+<div class="section">
+<div class="section-head"><h2>Satellite and maps</h2></div>
+<div class="grid">
+<div class="panel"><div class="panel-label">Northeast Satellite</div><img class="live" data-src="https://cdn.star.nesdis.noaa.gov/GOES19/ABI/SECTOR/ne/GEOCOLOR/latest.jpg" data-interval="300" alt="GOES satellite Northeast"><div class="imgmsg">Loading...</div></div>
+<div class="panel"><div class="panel-label">Severe Weather Outlook</div><img class="live" data-src="https://www.spc.noaa.gov/products/outlook/day1otlk.gif" data-interval="600" alt="SPC day 1 outlook"><div class="imgmsg">Loading...</div></div>
+<div class="panel"><div class="panel-label">Surface Analysis</div><img class="live" data-src="https://www.wpc.ncep.noaa.gov/sfc/namussfcwx.gif" data-interval="600" alt="WPC surface analysis"><div class="imgmsg">Loading...</div></div>
+<div class="panel"><div class="panel-label">Rainfall Forecast</div><img class="live" data-src="https://www.wpc.ncep.noaa.gov/qpf/p168i.gif" data-interval="600" alt="WPC rainfall forecast"><div class="imgmsg">Loading...</div></div>
+</div>
+</div>
+<div class="section"><div class="section-head"><h2>River levels</h2></div><div class="grid medium" id="rivers"><p class="none">Loading...</p></div></div>
+<div class="section"><div class="section-head"><h2>Tornado warning checker</h2></div>
+<div id="tor" role="status">Checking...</div><div id="tor-data"></div></div>
+<div class="section"><div class="section-head"><h2>Live camera</h2></div>
+<div class="panel"><div class="panel-label">Milford, PA</div><iframe class="camera" scrolling="no" src="https://api.wetmet.net/widgets/stream/frame.php?uid=78032a343c5396bf688cf5bf370bcd63" allowfullscreen title="Milford live camera"></iframe></div></div>
+<div class="section"><div class="section-head"><h2>Weather radio</h2></div>
+<div class="grid">
+<div class="panel"><div class="panel-label">Wilkes Barre (WXL43)</div><iframe class="audio" scrolling="no" data-stream="https://wxradio.org/PA-WilkesBarre-WXL43" title="Wilkes Barre weather radio"></iframe></div>
+<div class="panel"><div class="panel-label">Allentown (WXL39)</div><iframe class="audio" scrolling="no" data-stream="https://wxradio.org/PA-Allentown-WXL39" title="Allentown weather radio"></iframe></div>
+</div></div>
+<div class="section"><div class="section-head"><h2>Power outages by county</h2></div><div class="grid small" id="power"><p class="none">Loading...</p></div></div>
+<div class="section"><div class="section-head"><h2>WeatherWise radar</h2></div><iframe class="wise" src="https://web.weatherwise.app/#map=7.43/41.261/-75.485&amp;sid=GOES-19&amp;sr=CONUS&amp;sp=RGB-geo_color&amp;cid=USA/MRMS&amp;cr=CONUS&amp;cp=SeamlessHSR&amp;mid=HRRR&amp;mr=CONUS&amp;mn=&amp;mp=REFC_0_atmosphere_instant" title="WeatherWise radar" loading="lazy" allowfullscreen></iframe></div>
 </main>
-
-<footer>
-  <div class="footer-inner">
-    <div>
-      <div class="footer-brand">NEPAFreq.org</div>
-      <p class="footer-disc">Data from NWS, NOAA and USGS. Informational use only. Not affiliated with any government agency. In an emergency, call 911.</p>
-    </div>
-    <div class="footer-right">
-      <div>© NEPA Freq</div>
-      <div style="margin-top:0.3rem"><a href="https://www.ssb.surf" target="_blank">ssb.surf</a></div>
-    </div>
-  </div>
-</footer>
-
+<footer><div class="footer-inner">
+<div><div class="footer-brand">NEPAFreq.org</div></div>
+<div class="footer-right"><div>© NEPA Freq</div><div style="margin-top:0.3rem"><a href="https://www.ssb.surf" target="_blank">ssb.surf</a></div></div>
+</div></footer>
 <script>
-  var SAME = { '042103': 'Pike', '042089': 'Monroe', '042069': 'Lackawanna', '042127': 'Wayne' };
-  var NA = 'N/A';
-
-  function h(tag, cls, text) {
-    var e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text !== undefined && text !== null) e.textContent = text;
-    return e;
+var SAME={'042103':'Pike','042089':'Monroe','042069':'Lackawanna','042127':'Wayne'};
+var NA='N/A';
+function h(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined&&text!==null)e.textContent=text;return e;}
+function getJSON(url){return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
+function fail(el,msg){el.replaceChildren(h('p','none',msg));}
+function setMsg(img,text,hide){var m=img.nextElementSibling;if(!m)return;m.textContent=text||'';m.classList.toggle('hide',!!hide);}
+function refreshImg(img){
+  var base=img.getAttribute('data-src');
+  var sep=base.indexOf('?')>-1?'&':'?';
+  function tryLoad(url,next){
+    var t=new Image();
+    t.onload=function(){if(base!==img.getAttribute('data-src'))return;img.src=url;img.setAttribute('data-ok','1');setMsg(img,'',true);};
+    t.onerror=function(){if(next)next();else if(!img.hasAttribute('data-ok'))setMsg(img,'Unavailable right now.',false);};
+    t.src=url;
   }
-
-  function getJSON(url) {
-    return fetch(url).then(function (r) {
-      if (!r.ok) throw new Error(r.status);
-      return r.json();
+  tryLoad(base+sep+'t='+Date.now(),function(){tryLoad(base,null);});
+}
+function stamp(){var s=document.getElementById('stamp');if(s)s.textContent='Checked '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});}
+function startImages(){
+  document.querySelectorAll('img.live').forEach(function(img){
+    refreshImg(img);
+    var secs=parseInt(img.getAttribute('data-interval'),10)||300;
+    setInterval(function(){refreshImg(img);},secs*1000);
+  });
+  stamp();
+  setInterval(stamp,60000);
+}
+function num(v){return(v&&typeof v.value==='number')?v.value:null;}
+function cToF(c){return c*9/5+32;}
+function compass(deg){var d=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];return d[Math.round(deg/22.5)%16];}
+function clock(t){return new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});}
+function alertText(p){
+  var d=h('div','full');
+  d.appendChild(h('div','a-title',p.event));
+  [p.areaDesc,p.headline,p.expires?'Expires '+new Date(p.expires).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'}):'',p.description,p.instruction].forEach(function(t){if(t)d.appendChild(h('p','',t));});
+  return d;
+}
+var openAlert=null;
+function showAlert(id,p){
+  var box=document.getElementById('alert-detail');
+  var close=h('button','toggle','Close');close.type='button';
+  close.addEventListener('click',function(){box.hidden=true;openAlert=null;});
+  box.replaceChildren(alertText(p),close);
+  box.hidden=false;openAlert=id;
+  box.scrollIntoView({block:'nearest'});
+}
+function loadAlerts(){
+  var box=document.getElementById('alerts');
+  getJSON('https://api.weather.gov/alerts/active?area=PA').then(function(data){
+    var seen={};
+    var items=(data.features||[]).filter(function(f){
+      var codes=(f.properties.geocode&&f.properties.geocode.SAME)||[];
+      var hit=codes.some(function(c){return SAME[c];});
+      if(!hit||seen[f.id])return false;
+      seen[f.id]=1;
+      return true;
     });
+    box.replaceChildren();
+    if(openAlert&&!items.some(function(f){return f.id===openAlert;})){document.getElementById('alert-detail').hidden=true;openAlert=null;}
+    if(!items.length){box.appendChild(h('p','none','No active alerts.'));return;}
+    items.forEach(function(f){
+      var p=f.properties;
+      var cls='alert';
+      if(/warning/i.test(p.event))cls+=' warning';
+      else if(/watch/i.test(p.event))cls+=' watch';
+      var a=h('div',cls);
+      a.appendChild(h('div','a-title',p.event));
+      var counties=(p.geocode.SAME||[]).filter(function(c){return SAME[c];}).map(function(c){return SAME[c];});
+      var exp=p.expires?', until '+new Date(p.expires).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'}):'';
+      a.appendChild(h('div','a-meta',counties.join(', ')+exp));
+      if(p.headline)a.appendChild(h('div','a-head',p.headline));
+      a.tabIndex=0;a.setAttribute('role','button');
+      a.addEventListener('click',function(){showAlert(f.id,p);});
+      a.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();showAlert(f.id,p);}});
+      box.appendChild(a);
+    });
+  }).catch(function(){fail(box,'Unavailable right now.');});
+}
+var STATIONS=[['KAVP','Wilkes Barre/Scranton'],['KMPO','Pocono Mountains'],['KBGM','Binghamton NY']];
+function loadObs(){
+  var box=document.getElementById('obs');
+  Promise.all(STATIONS.map(function(s){
+    return getJSON('https://api.weather.gov/stations/'+s[0]+'/observations/latest')
+      .then(function(d){return{name:s[1],p:d.properties};})
+      .catch(function(){return{name:s[1],p:null};});
+  })).then(function(rows){
+    box.replaceChildren();
+    rows.forEach(function(r){
+      var c=h('div','panel');
+      c.appendChild(h('div','obs-name',r.name));
+      if(!r.p){c.appendChild(h('div','obs-desc','Unavailable right now.'));box.appendChild(c);return;}
+      var p=r.p;
+      c.appendChild(h('div','obs-desc',(p.textDescription||NA)+' at '+clock(p.timestamp)));
+      var t=num(p.temperature);
+      c.appendChild(h('div','obs-temp',t===null?NA:Math.round(cToF(t))+'\u00B0F'));
+      var st=h('div','stats');
+      function row(k,v){st.appendChild(h('span','',k));st.appendChild(h('span','',v));}
+      var feels=num(p.heatIndex);if(feels===null)feels=num(p.windChill);
+      row('Feels like',feels!==null?Math.round(cToF(feels))+'\u00B0F':(t===null?NA:Math.round(cToF(t))+'\u00B0F'));
+      var dp=num(p.dewpoint);row('Dew point',dp===null?NA:Math.round(cToF(dp))+'\u00B0F');
+      var rh=num(p.relativeHumidity);row('Humidity',rh===null?NA:Math.round(rh)+'%');
+      var ws=num(p.windSpeed),wd=num(p.windDirection),wg=num(p.windGust);
+      row('Wind',ws===null?NA:(ws<1?'Calm':(wd!==null?compass(wd)+' ':'')+Math.round(ws*0.621371)+' mph'));
+      row('Gusts',wg===null?NA:Math.round(wg*0.621371)+' mph');
+      var bp=num(p.barometricPressure);row('Pressure',bp===null?NA:(bp/3386.389).toFixed(2)+' inHg');
+      var vis=num(p.visibility);row('Visibility',vis===null?NA:Math.round(vis/1609.34)+' mi');
+      c.appendChild(st);
+      box.appendChild(c);
+    });
+  });
+}
+function loadForecast(){
+  var box=document.getElementById('forecast');
+  var pt=document.getElementById('fc-loc').value;
+  box.replaceChildren(h('p','none','Loading...'));
+  getJSON('https://api.weather.gov/points/'+pt).then(function(d){return getJSON(d.properties.forecast);}).then(function(fc){
+    box.replaceChildren();
+    fc.properties.periods.forEach(function(p){
+      var c=h('div','panel');
+      c.appendChild(h('div','fc-name',p.name));
+      c.appendChild(h('div','fc-temp',p.temperature+'\u00B0'+p.temperatureUnit));
+      c.appendChild(h('div','fc-short',p.shortForecast));
+      var pop=p.probabilityOfPrecipitation&&p.probabilityOfPrecipitation.value;
+      c.appendChild(h('div','fc-meta',p.windDirection+' '+p.windSpeed+(pop?', '+pop+'% precip':'')));
+      box.appendChild(c);
+    });
+  }).catch(function(){fail(box,'Unavailable right now.');});
+}
+function titleCase(s){
+  return s.toLowerCase().replace(/\b[a-z]/g,function(m){return m.toUpperCase();})
+    .replace(/\b(Pa|Nj|Ny)\b/g,function(m){return m.toUpperCase();})
+    .replace(/-/g,' ');
+}
+function loadRivers(){
+  var box=document.getElementById('rivers');
+  var url='https://waterservices.usgs.gov/nwis/iv/?format=json&sites=01438500,01536500,01536000,01447500&parameterCd=00060,00065&siteStatus=all';
+  getJSON(url).then(function(d){
+    var sites={},order=[];
+    (d.value.timeSeries||[]).forEach(function(ts){
+      var id=ts.sourceInfo.siteCode[0].value;
+      if(!sites[id]){sites[id]={name:ts.sourceInfo.siteName,stage:null,flow:null,time:null};order.push(id);}
+      var vals=ts.values[0].value;
+      if(!vals.length)return;
+      var last=vals[vals.length-1];
+      var v=parseFloat(last.value);
+      if(isNaN(v)||v<=-999)return;
+      var code=ts.variable.variableCode[0].value;
+      if(code==='00065')sites[id].stage=v;
+      if(code==='00060')sites[id].flow=v;
+      sites[id].time=last.dateTime;
+    });
+    box.replaceChildren();
+    if(!order.length){fail(box,'Unavailable right now.');return;}
+    order.forEach(function(id){
+      var s=sites[id];
+      var c=h('div','panel');
+      c.appendChild(h('div','obs-name',titleCase(s.name)));
+      c.appendChild(h('div','obs-desc',s.time?'Updated '+clock(s.time):NA));
+      c.appendChild(h('div','obs-temp',s.stage===null?NA:s.stage.toFixed(2)+' ft'));
+      var st=h('div','stats');
+      st.appendChild(h('span','','Flow'));
+      st.appendChild(h('span','',s.flow===null?NA:Math.round(s.flow).toLocaleString()+' cfs'));
+      c.appendChild(st);
+      box.appendChild(c);
+    });
+  }).catch(function(){fail(box,'Unavailable right now.');});
+}
+document.getElementById('fc-loc').addEventListener('change',loadForecast);
+startImages();
+loadAlerts();loadObs();loadForecast();loadRivers();
+setInterval(loadAlerts,120000);
+setInterval(loadObs,600000);
+setInterval(loadForecast,1800000);
+setInterval(loadRivers,600000);
+</script>
+<script>
+(function () {
+  var main = document.querySelector('main');
+  var picker = document.getElementById('fc-loc');
+
+  document.head.appendChild(h('style', '',
+    '.hours{display:flex;gap:.5rem;overflow-x:auto;padding-bottom:.5rem}.hours .panel{flex:0 0 120px}' +
+    '#afd summary{cursor:pointer}#afd pre{white-space:pre-wrap;font:.85rem/1.6 var(--sans);max-width:75ch;margin-top:1rem}' +
+    '.more{display:flex;flex-wrap:wrap;gap:.75rem}.more a{color:var(--text)}'));
+
+  function section(title, body) {
+    var s = h('div', 'section'), head = h('div', 'section-head');
+    head.appendChild(h('h2', '', title));
+    s.appendChild(head);
+    s.appendChild(body);
+    main.appendChild(s);
+    return body;
   }
 
-  function fail(el, msg) { el.replaceChildren(h('p', 'none', msg)); }
+  var hourly = section('Next 24 hours', h('div', 'hours'));
+  hourly.tabIndex = 0;
+  var air = section('Air quality and sun', h('div', 'grid small'));
 
-  function setMsg(img, text, hide) {
-    var m = img.nextElementSibling;
-    if (!m) return;
-    m.textContent = text || '';
-    m.classList.toggle('hide', !!hide);
+  var maps = section('Winter and longer range', h('div', 'grid'));
+  var cpc = 'https://www.cpc.ncep.noaa.gov/products/predictions/610day/';
+  [['Chance of 4+ inches of snow, day 1', 'https://www.wpc.ncep.noaa.gov/wwd/day1_psnow_gt_04.gif'],
+   ['Severe outlook, day 2', 'https://www.spc.noaa.gov/products/outlook/day2otlk.gif'],
+   ['6 to 10 day temperature', cpc + '610temp.new.gif'],
+   ['6 to 10 day precipitation', cpc + '610prcp.new.gif'],
+   ['Pennsylvania drought monitor', 'https://droughtmonitor.unl.edu/data/png/current/current_pa_trd.png']
+  ].forEach(function (m) {
+    var p = h('div', 'panel'), img = h('img', 'live');
+    p.appendChild(h('div', 'panel-label', m[0]));
+    img.alt = m[0];
+    img.setAttribute('data-src', m[1]);
+    p.appendChild(img);
+    p.appendChild(h('div', 'imgmsg', 'Loading...'));
+    maps.appendChild(p);
+    refreshImg(img);
+    setInterval(function () { refreshImg(img); }, 3600000);
+  });
+
+  function card(box, title, value, note) {
+    var c = h('div', 'panel');
+    c.appendChild(h('div', 'fc-name', title));
+    c.appendChild(h('div', 'fc-temp', value));
+    c.appendChild(h('div', 'fc-short', note || ''));
+    box.appendChild(c);
   }
 
-  function refreshImg(img) {
-    var base = img.getAttribute('data-src');
-    var sep = base.indexOf('?') > -1 ? '&' : '?';
-    function tryLoad(url, next) {
-      var t = new Image();
-      t.onload = function () {
-        img.src = url;
-        img.setAttribute('data-ok', '1');
-        setMsg(img, '', true);
-      };
-      t.onerror = function () {
-        if (next) next();
-        else if (!img.hasAttribute('data-ok')) setMsg(img, 'Unavailable right now.', false);
-      };
-      t.src = url;
-    }
-    tryLoad(base + sep + 't=' + Date.now(), function () { tryLoad(base, null); });
+  function loadHourly() {
+    var pt = picker.value;
+    getJSON('https://api.weather.gov/points/' + pt)
+      .then(function (d) { return getJSON(d.properties.forecastHourly); })
+      .then(function (fc) {
+        if (pt !== picker.value) return;
+        hourly.replaceChildren();
+        fc.properties.periods.slice(0, 24).forEach(function (p) {
+          var pop = p.probabilityOfPrecipitation && p.probabilityOfPrecipitation.value;
+          card(hourly, clock(p.startTime), p.temperature + '\u00B0', p.shortForecast + (pop ? ', ' + pop + '%' : ''));
+        });
+      }).catch(function () { fail(hourly, 'Unavailable right now.'); });
   }
 
-  function stamp() {
-    var s = document.getElementById('stamp');
-    if (s) s.textContent = 'Checked ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  function val(v) { return typeof v === 'number' ? Math.round(v) : NA; }
+  function aqiWord(v) {
+    if (typeof v !== 'number') return '';
+    return v <= 50 ? 'Good' : v <= 100 ? 'Moderate' : v <= 150 ? 'Unhealthy for sensitive groups' : v <= 200 ? 'Unhealthy' : v <= 300 ? 'Very unhealthy' : 'Hazardous';
+  }
+  function local(t) {
+    var p = t.split('T')[1].split(':');
+    return (p[0] % 12 || 12) + ':' + p[1] + (p[0] < 12 ? ' AM' : ' PM');
   }
 
-  function startImages() {
-    document.querySelectorAll('img.live').forEach(function (img) {
+  function loadAir() {
+    var pt = picker.value, ll = pt.split(',');
+    var q = 'latitude=' + ll[0] + '&longitude=' + ll[1] + '&timezone=America%2FNew_York';
+    Promise.all([
+      getJSON('https://air-quality-api.open-meteo.com/v1/air-quality?' + q + '&current=us_aqi,pm2_5,ozone'),
+      getJSON('https://api.open-meteo.com/v1/forecast?' + q + '&daily=sunrise,sunset,uv_index_max&forecast_days=1')
+    ]).then(function (r) {
+      if (pt !== picker.value) return;
+      var a = r[0].current, d = r[1].daily;
+      air.replaceChildren();
+      card(air, 'Air quality index', val(a.us_aqi), aqiWord(a.us_aqi));
+      card(air, 'Fine particles (PM2.5)', val(a.pm2_5), '\u00B5g/m\u00B3');
+      card(air, 'Ozone', val(a.ozone), '\u00B5g/m\u00B3');
+      card(air, 'Peak UV today', val(d.uv_index_max[0]));
+      card(air, 'Sunrise', local(d.sunrise[0]));
+      card(air, 'Sunset', local(d.sunset[0]));
+    }).catch(function () { fail(air, 'Unavailable right now.'); });
+  }
+
+  function loadLocal() { loadHourly(); loadAir(); }
+  picker.addEventListener('change', loadLocal);
+  loadLocal();
+  setInterval(loadLocal, 1800000);
+})();
+</script>
+<dialog id="zoom"><img alt=""></dialog>
+<script>
+(function(){
+  function button(before,label,click){
+    var b=h('button','toggle',label);b.type='button';
+    before.parentNode.insertBefore(b,before);
+    b.addEventListener('click',function(){click(b);});
+  }
+  document.querySelectorAll('iframe[data-stream]').forEach(function(f){
+    button(f,'Start',function(b){
+      if(f.hasAttribute('src')){f.removeAttribute('src');f.replaceWith(f);b.textContent='Start';}
+      else{f.src=f.getAttribute('data-stream');b.textContent='Stop';}
+    });
+  });
+  document.querySelectorAll('img[data-loop]').forEach(function(img){
+    var on=false;
+    button(img,'Start loop',function(b){
+      on=!on;
+      img.setAttribute('data-src','https://radar.weather.gov/ridge/standard/'+img.getAttribute('data-loop')+(on?'_loop.gif':'_0.gif'));
+      b.textContent=on?'Stop loop':'Start loop';
       refreshImg(img);
-      var secs = parseInt(img.getAttribute('data-interval'), 10) || 300;
-      setInterval(function () { refreshImg(img); }, secs * 1000);
     });
-    stamp();
-    setInterval(stamp, 60000);
-  }
+  });
 
-  function num(v) { return (v && typeof v.value === 'number') ? v.value : null; }
-  function cToF(c) { return c * 9 / 5 + 32; }
-  function compass(deg) {
-    var d = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
-    return d[Math.round(deg / 22.5) % 16];
-  }
-  function clock(t) { return new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+  var zoom=document.getElementById('zoom'),big=zoom.querySelector('img');
+  function open(img){big.src=img.src;big.alt=img.alt;zoom.showModal();}
+  document.querySelectorAll('img.live').forEach(function(img){img.tabIndex=0;});
+  document.addEventListener('click',function(e){if(e.target.matches('img.live'))open(e.target);});
+  document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches('img.live'))open(e.target);});
+  zoom.addEventListener('click',function(){zoom.close();});
 
-  function loadAlerts() {
-    var box = document.getElementById('alerts');
-    getJSON('https://api.weather.gov/alerts/active?area=PA').then(function (data) {
-      var seen = {};
-      var items = (data.features || []).filter(function (f) {
-        var codes = (f.properties.geocode && f.properties.geocode.SAME) || [];
-        var hit = codes.some(function (c) { return SAME[c]; });
-        if (!hit || seen[f.id]) return false;
-        seen[f.id] = 1;
-        return true;
+  var NE={'042015':'Bradford','042025':'Carbon','042069':'Lackawanna','042079':'Luzerne','042089':'Monroe','042103':'Pike','042113':'Sullivan','042115':'Susquehanna','042127':'Wayne','042131':'Wyoming'};
+  var tor=document.getElementById('tor');
+  function check(){
+    getJSON('https://api.weather.gov/alerts/active?area=PA').then(function(d){
+      var found={'Tornado Warning':{},'Tornado Watch':{}};
+      var hits=[];
+      d.features.forEach(function(f){
+        var set=found[f.properties.event];
+        if(!set)return;
+        var codes=(f.properties.geocode||{}).SAME||[];
+        codes.forEach(function(c){if(NE[c])set[NE[c]]=1;});
+        if(codes.some(function(c){return NE[c];}))hits.push(f.properties);
       });
-      box.replaceChildren();
-      if (!items.length) {
-        box.appendChild(h('p', 'none', 'No active alerts.'));
-        return;
-      }
-      items.forEach(function (f) {
-        var p = f.properties;
-        var cls = 'alert';
-        if (/warning/i.test(p.event)) cls += ' warning';
-        else if (/watch/i.test(p.event)) cls += ' watch';
-        var a = h('div', cls);
-        a.appendChild(h('div', 'a-title', p.event));
-        var counties = (p.geocode.SAME || []).filter(function (c) { return SAME[c]; }).map(function (c) { return SAME[c]; });
-        var exp = p.expires ? ', until ' + new Date(p.expires).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '';
-        a.appendChild(h('div', 'a-meta', counties.join(', ') + exp));
-        if (p.headline) a.appendChild(h('div', 'a-head', p.headline));
-        box.appendChild(a);
-      });
-    }).catch(function () { fail(box, 'Unavailable right now.'); });
+      var warn=Object.keys(found['Tornado Warning']),watch=Object.keys(found['Tornado Watch']);
+      var lines=[];
+      if(warn.length)lines.push('TORNADO WARNING: '+warn.join(', ')+'. Take shelter now!');
+      if(watch.length)lines.push('Tornado Watch: '+watch.join(', '));
+      hits.sort(function(a,b){return (b.event==='Tornado Warning')-(a.event==='Tornado Warning');});
+      document.getElementById('tor-data').replaceChildren.apply(document.getElementById('tor-data'),hits.map(function(p){var c=h('div','panel');c.appendChild(alertText(p));return c;}));
+      tor.className=warn.length?'warning':watch.length?'watch':'';
+      tor.textContent=lines.join(' | ')||'No tornado warning or watch at the moment..';
+    }).catch(function(){
+      tor.className='';
+      document.getElementById('tor-data').replaceChildren();
+      tor.textContent='Cannot check tornado alerts right now. Use NOAA Weather Radio or weather.gov.';
+    });
   }
-
-  var STATIONS = [
-    ['KAVP', 'Wilkes Barre/Scranton'],
-    ['KMPO', 'Pocono Mountains'],
-    ['KBGM', 'Binghamton NY']
-  ];
-
-  function loadObs() {
-    var box = document.getElementById('obs');
-    Promise.all(STATIONS.map(function (s) {
-      return getJSON('https://api.weather.gov/stations/' + s[0] + '/observations/latest')
-        .then(function (d) { return { name: s[1], p: d.properties }; })
-        .catch(function () { return { name: s[1], p: null }; });
-    })).then(function (rows) {
-      box.replaceChildren();
-      rows.forEach(function (r) {
-        var c = h('div', 'panel');
-        c.appendChild(h('div', 'obs-name', r.name));
-        if (!r.p) {
-          c.appendChild(h('div', 'obs-desc', 'Unavailable right now.'));
-          box.appendChild(c);
-          return;
+  check();setInterval(check,60000);
+})();
+</script>
+<script>
+(function(){
+  var COUNTIES=['Bradford','Carbon','Lackawanna','Luzerne','Monroe','Pike','Sullivan','Susquehanna','Wayne','Wyoming'];
+  var URL_='https://gis.penndot.gov/arcgis/rest/services/poweroutages/papoweroutages/FeatureServer/1/query?where=1%3D1&outFields=*&returnGeometry=false&f=json';
+  var box=document.getElementById('power');
+  function load(){
+    getJSON(URL_).then(function(d){
+      var alias={};
+      (d.fields||[]).forEach(function(f){alias[f.name]=f.alias||f.name;});
+      var cards=[];
+      COUNTIES.forEach(function(name){
+        var row=(d.features||[]).map(function(f){return f.attributes;}).find(function(a){
+          return Object.keys(a).some(function(k){
+            return typeof a[k]==='string'&&a[k].replace(/ county$/i,'').trim().toLowerCase()===name.toLowerCase();
+          });
+        });
+        var c=h('div','panel');
+        c.appendChild(h('div','fc-name',name+' County'));
+        if(!row){c.appendChild(h('div','fc-short','No data listed'));}
+        else{
+          var st=h('div','stats');
+          Object.keys(row).forEach(function(k){
+            if(typeof row[k]!=='number'||/objectid|fips|^id$|_id$|code|shape|lat|lon|date|time|update/i.test(k))return;
+            st.appendChild(h('span','',(alias[k]||k).replace(/_/g,' ').toLowerCase()));
+            st.appendChild(h('span','',row[k].toLocaleString()));
+          });
+          c.appendChild(st);
         }
-        var p = r.p;
-        c.appendChild(h('div', 'obs-desc', (p.textDescription || NA) + ' at ' + clock(p.timestamp)));
-        var t = num(p.temperature);
-        c.appendChild(h('div', 'obs-temp', t === null ? NA : Math.round(cToF(t)) + '\u00B0F'));
-        var st = h('div', 'stats');
-        function row(k, v) { st.appendChild(h('span', '', k)); st.appendChild(h('span', '', v)); }
-        var feels = num(p.heatIndex); if (feels === null) feels = num(p.windChill);
-        row('Feels like', feels !== null ? Math.round(cToF(feels)) + '\u00B0F' : (t === null ? NA : Math.round(cToF(t)) + '\u00B0F'));
-        var dp = num(p.dewpoint); row('Dew point', dp === null ? NA : Math.round(cToF(dp)) + '\u00B0F');
-        var rh = num(p.relativeHumidity); row('Humidity', rh === null ? NA : Math.round(rh) + '%');
-        var ws = num(p.windSpeed), wd = num(p.windDirection), wg = num(p.windGust);
-        row('Wind', ws === null ? NA : (ws < 1 ? 'Calm' : (wd !== null ? compass(wd) + ' ' : '') + Math.round(ws * 0.621371) + ' mph'));
-        row('Gusts', wg === null ? NA : Math.round(wg * 0.621371) + ' mph');
-        var bp = num(p.barometricPressure); row('Pressure', bp === null ? NA : (bp / 3386.389).toFixed(2) + ' inHg');
-        var vis = num(p.visibility); row('Visibility', vis === null ? NA : Math.round(vis / 1609.34) + ' mi');
-        c.appendChild(st);
-        box.appendChild(c);
+        cards.push(c);
       });
+      box.replaceChildren.apply(box,cards);
+    }).catch(function(){
+      fail(box,'Outage data is unavailable right now. Check your utility\u2019s outage map.');
     });
   }
-
-  function loadForecast() {
-    var box = document.getElementById('forecast');
-    var pt = document.getElementById('fc-loc').value;
-    box.replaceChildren(h('p', 'none', 'Loading...'));
-    getJSON('https://api.weather.gov/points/' + pt).then(function (d) {
-      return getJSON(d.properties.forecast);
-    }).then(function (fc) {
-      box.replaceChildren();
-      fc.properties.periods.forEach(function (p) {
-        var c = h('div', 'panel');
-        c.appendChild(h('div', 'fc-name', p.name));
-        c.appendChild(h('div', 'fc-temp', p.temperature + '\u00B0' + p.temperatureUnit));
-        c.appendChild(h('div', 'fc-short', p.shortForecast));
-        var pop = p.probabilityOfPrecipitation && p.probabilityOfPrecipitation.value;
-        c.appendChild(h('div', 'fc-meta', p.windDirection + ' ' + p.windSpeed + (pop ? ', ' + pop + '% precip' : '')));
-        box.appendChild(c);
-      });
-    }).catch(function () { fail(box, 'Unavailable right now.'); });
-  }
-
-  function titleCase(s) {
-    return s.toLowerCase().replace(/\b[a-z]/g, function (m) { return m.toUpperCase(); })
-      .replace(/\b(Pa|Nj|Ny)\b/g, function (m) { return m.toUpperCase(); })
-      .replace(/-/g, ' ');
-  }
-
-  function loadRivers() {
-    var box = document.getElementById('rivers');
-    var url = 'https://waterservices.usgs.gov/nwis/iv/?format=json&sites=01438500,01536500,01536000,01447500&parameterCd=00060,00065&siteStatus=all';
-    getJSON(url).then(function (d) {
-      var sites = {}, order = [];
-      (d.value.timeSeries || []).forEach(function (ts) {
-        var id = ts.sourceInfo.siteCode[0].value;
-        if (!sites[id]) { sites[id] = { name: ts.sourceInfo.siteName, stage: null, flow: null, time: null }; order.push(id); }
-        var vals = ts.values[0].value;
-        if (!vals.length) return;
-        var last = vals[vals.length - 1];
-        var v = parseFloat(last.value);
-        if (isNaN(v) || v <= -999) return;
-        var code = ts.variable.variableCode[0].value;
-        if (code === '00065') sites[id].stage = v;
-        if (code === '00060') sites[id].flow = v;
-        sites[id].time = last.dateTime;
-      });
-      box.replaceChildren();
-      if (!order.length) { fail(box, 'Unavailable right now.'); return; }
-      order.forEach(function (id) {
-        var s = sites[id];
-        var c = h('div', 'panel');
-        c.appendChild(h('div', 'obs-name', titleCase(s.name)));
-        c.appendChild(h('div', 'obs-desc', s.time ? 'Updated ' + clock(s.time) : NA));
-        c.appendChild(h('div', 'obs-temp', s.stage === null ? NA : s.stage.toFixed(2) + ' ft'));
-        var st = h('div', 'stats');
-        st.appendChild(h('span', '', 'Flow'));
-        st.appendChild(h('span', '', s.flow === null ? NA : Math.round(s.flow).toLocaleString() + ' cfs'));
-        c.appendChild(st);
-        box.appendChild(c);
-      });
-    }).catch(function () { fail(box, 'Unavailable right now.'); });
-  }
-
-  document.getElementById('fc-loc').addEventListener('change', loadForecast);
-  startImages();
-  loadAlerts(); loadObs(); loadForecast(); loadRivers();
-  setInterval(loadAlerts, 120000);
-  setInterval(loadObs, 600000);
-  setInterval(loadForecast, 1800000);
-  setInterval(loadRivers, 600000);
+  load();setInterval(load,600000);
+})();
 </script>
 </body>
 </html>
