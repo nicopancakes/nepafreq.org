@@ -129,8 +129,8 @@ img.live{cursor:zoom-in}
 <div class="section-head"><h2>Satellite and maps</h2></div>
 <div class="grid">
 <div class="panel"><div class="panel-label">Northeast Satellite</div><img class="live" data-src="https://cdn.star.nesdis.noaa.gov/GOES19/ABI/SECTOR/ne/GEOCOLOR/latest.jpg" data-interval="300" alt="GOES satellite Northeast"><div class="imgmsg">Loading...</div></div>
-<div class="panel"><div class="panel-label">Severe Weather Outlook</div><img class="live" data-src="https://www.spc.noaa.gov/products/outlook/day1otlk.gif" data-interval="600" alt="SPC day 1 outlook"><div class="imgmsg">Loading...</div></div>
-<div class="panel"><div class="panel-label">Surface Analysis</div><img class="live" data-src="https://www.wpc.ncep.noaa.gov/sfc/namussfcwx.gif" data-interval="600" alt="WPC surface analysis"><div class="imgmsg">Loading...</div></div>
+<div class="panel"><div class="panel-label">Severe Weather Outlook</div><img class="live" data-src="https://www.spc.noaa.gov/products/outlook/day1otlk.png" data-interval="600" alt="SPC day 1 outlook"><div class="imgmsg">Loading...</div></div>
+<div class="panel"><div class="panel-label">National Forecast Chart</div><img class="live" data-src="https://www.wpc.ncep.noaa.gov/NationalForecastChart/staticmaps/noaad1.png" data-interval="600" alt="WPC national forecast chart"><div class="imgmsg">Loading...</div></div>
 <div class="panel"><div class="panel-label">Rainfall Forecast</div><img class="live" data-src="https://www.wpc.ncep.noaa.gov/qpf/p168i.gif" data-interval="600" alt="WPC rainfall forecast"><div class="imgmsg">Loading...</div></div>
 </div>
 </div>
@@ -138,7 +138,7 @@ img.live{cursor:zoom-in}
 <div class="section"><div class="section-head"><h2>Tornado warning checker</h2></div>
 <div id="tor" role="status">Checking...</div><div id="tor-data"></div></div>
 <div class="section"><div class="section-head"><h2>Live camera</h2></div>
-<div class="panel"><div class="panel-label">Milford, PA</div><iframe class="camera" scrolling="no" src="https://api.wetmet.net/widgets/stream/frame.php?uid=78032a343c5396bf688cf5bf370bcd63" allowfullscreen title="Milford live camera"></iframe></div></div>
+<div class="panel"><div class="panel-label">Milford, PA</div><iframe class="camera" scrolling="no" src="https://api.wetmet.net/widgets/stream/frame.php?uid=78032a343c5396bf688cf5bf370bcd63" allow="autoplay; fullscreen" allowfullscreen title="Milford live camera"></iframe></div></div>
 <div class="section"><div class="section-head"><h2>Weather radio</h2></div>
 <div class="grid">
 <div class="panel"><div class="panel-label">Wilkes Barre (WXL43)</div><iframe class="audio" scrolling="no" data-stream="https://wxradio.org/PA-WilkesBarre-WXL43" title="Wilkes Barre weather radio"></iframe></div>
@@ -353,7 +353,7 @@ setInterval(loadRivers,600000);
   var maps = section('Winter and longer range', h('div', 'grid'));
   var cpc = 'https://www.cpc.ncep.noaa.gov/products/predictions/610day/';
   [['Chance of 4+ inches of snow, day 1', 'https://www.wpc.ncep.noaa.gov/wwd/day1_psnow_gt_04.gif'],
-   ['Severe outlook, day 2', 'https://www.spc.noaa.gov/products/outlook/day2otlk.gif'],
+   ['Severe outlook, day 2', 'https://www.spc.noaa.gov/products/outlook/day2otlk.png'],
    ['6 to 10 day temperature', cpc + '610temp.new.gif'],
    ['6 to 10 day precipitation', cpc + '610prcp.new.gif'],
    ['Pennsylvania drought monitor', 'https://droughtmonitor.unl.edu/data/png/current/current_pa_trd.png']
